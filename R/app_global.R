@@ -10,7 +10,10 @@ app_global <- quote({
   }
 
   # initialize file upload limits
-  options(shiny.maxRequestSize = 4000 * 1024^2) # 4GB
+  options(
+    shiny.maxRequestSize =
+      wheretowork::get_golem_config("upload_size_limit") * 1024^2
+  )
   # set global variables limit for future package
   options(future.globals.maxSize = 4000 * 1024^2) # 4GB
 

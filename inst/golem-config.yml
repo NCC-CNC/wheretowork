@@ -20,6 +20,11 @@ default:
   ###   else "multisession"
   strategy: "auto"
 
+  ## maximum size (MB) of each uploaded file
+  ## (reverse proxies in front of the app should allow at least this size,
+  ## e.g., nginx's client_max_body_size, so this limit is the one enforced)
+  upload_size_limit: 1024 # 1 GB
+
   ## verbosity
   verbose: false
 
