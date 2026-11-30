@@ -96,6 +96,8 @@ Sample projects are pre-loaded into the app. Select the project you wish to view
 
 A project dataset comprises four files. These files include configuration file, spatial data, attribute data, and boundary data files. These files are created using custom R scripts or the ArcGIS plugin currently under development. In most cases, a GIS technician would prepare these files specifically for your project. Please note that all four files need to be uploaded to the application.
 
+Each uploaded file must be no larger than 1 GB. This limit applies to each file separately (e.g., each of the files that make up an ESRI Shapefile), not to the total size of the files. If a spatial data file is larger than this limit and the planning units are grid cells, we recommend using the GeoTIFF format instead of the ESRI Shapefile format, because GeoTIFF files are typically much smaller.
+
 Instructions and example scripts for creating these files can be found in the [wtw-data-prep GitHub repository](https://github.com/NCC-CNC/wtw-data-prep).
 
 #### Select configuration file
@@ -118,7 +120,7 @@ A boundary data file contains information on the spatial boundaries of the plann
 
 ### Spatial dataset
 
-An ESRI Shapefile can be uploaded to the application to automatically create a new project. Please note that this approach is not generally recommended for beginner users, because users need to ensure that the spatial dataset contains all relevant Themes, Weights, Includes and Excludes. Additionally, because the spatial dataset upload option involves creating a new project, this means that none of the Themes, Weights, or Includes/Excludes will have sensible default options (e.g., Goals or factors) and the provenance of the underlying data is unknown. As with project data, the spatial dataset must have a defined coordinate reference system, and an equal-area projection is recommended (see [Select spatial data](#select-spatial-data)). Note that the ESRI Shapefile format is a file format that spans multiple files with the same prefix and different file extensions. For example, when uploading an ESRI Shapefile called "spatial_data", you must upload all four of the following files: `spatial_data.shp`, `spatial_data.prj`, `spatial_data.shx`, and `spatial_data.dbf`.
+An ESRI Shapefile can be uploaded to the application to automatically create a new project. Please note that this approach is not generally recommended for beginner users, because users need to ensure that the spatial dataset contains all relevant Themes, Weights, Includes and Excludes. Additionally, because the spatial dataset upload option involves creating a new project, this means that none of the Themes, Weights, or Includes/Excludes will have sensible default options (e.g., Goals or factors) and the provenance of the underlying data is unknown. As with project data, the spatial dataset must have a defined coordinate reference system, and an equal-area projection is recommended (see [Select spatial data](#select-spatial-data)). Each uploaded file must also be no larger than 1 GB (see [Upload project data](#upload-project-data)). Note that the ESRI Shapefile format is a file format that spans multiple files with the same prefix and different file extensions. For example, when uploading an ESRI Shapefile called "spatial_data", you must upload all four of the following files: `spatial_data.shp`, `spatial_data.prj`, `spatial_data.shx`, and `spatial_data.dbf`.
 
 # Sidebars
 
