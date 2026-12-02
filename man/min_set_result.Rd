@@ -25,7 +25,8 @@ min_set_result(
   time_limit_2 = .Machine$integer.max,
   verbose = FALSE,
   id = uuid::UUIDgenerate(),
-  try_gurobi = FALSE
+  try_gurobi = FALSE,
+  threads = 1
 )
 }
 \arguments{
@@ -83,6 +84,9 @@ displayed when generating solutions. Defaults to \code{FALSE}.}
 
 \item{try_gurobi}{\code{logical} value indicating if the Gurobi solver should be
 used when generating solutions. Defaults to \code{FALSE}.}
+
+\item{threads}{\code{integer} number of threads for the Gurobi solver.
+Ignored by the CBC solver. Defaults to 1.}
 }
 \value{
 A \link{Solution} object containing the solution.

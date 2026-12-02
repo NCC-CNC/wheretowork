@@ -61,6 +61,9 @@ NULL
 #' @param try_gurobi `logical` value indicating if the Gurobi solver should be
 #'  used when generating solutions. Defaults to `FALSE`.
 #'
+#' @param threads `integer` number of threads for the Gurobi solver.
+#'  Ignored by the CBC solver. Defaults to 1.
+#'
 #' @return A [Solution] object containing the solution.
 #'
 #' @examples
@@ -176,7 +179,8 @@ min_set_result <- function(area_data,
                            time_limit_2 = .Machine$integer.max,
                            verbose = FALSE,
                            id = uuid::UUIDgenerate(),
-                           try_gurobi = FALSE) {
+                           try_gurobi = FALSE,
+                           threads = 1) {
   
   # validate arguments
   assertthat::assert_that(
@@ -237,7 +241,10 @@ min_set_result <- function(area_data,
     ## cache
     inherits(cache, "cachem"),
     ## try_gurobi
-    assertthat::is.flag(try_gurobi)
+    assertthat::is.flag(try_gurobi),
+    ## threads
+    assertthat::is.count(threads),
+    assertthat::noNA(threads)
   )
   
   if (inherits(boundary_data, c("dsCMatrix", "dgCMatrix"))) {
@@ -313,9 +320,16 @@ min_set_result <- function(area_data,
   }
   
   # verify that problem if feasible with locked out planning units
-  if (!all(Matrix::rowSums(theme_data[,!locked_out]) >= targets$target)) {
+  ## subtract the locked out amounts, rather than subsetting theme_data,
+  ## to avoid copying theme_data
+  available <- Matrix::rowSums(theme_data)
+  if (any(locked_out)) {
+    available <- available -
+      as.numeric(theme_data %*% as.numeric(locked_out))
+  }
+  if (!all(available >= targets$target)) {
     # get features that make solution impossible to meet
-    fidx <- which(Matrix::rowSums(theme_data[,!locked_out]) < targets$target)
+    fidx <- which(available < targets$target)
     theme_names <- theme_settings[fidx, ]$name
     theme_names <- paste(paste0('"', theme_names, '"'), collapse = ", ")
     
@@ -399,10 +413,10 @@ min_set_result <- function(area_data,
       target = 0
     )
   )
-  theme_data_inc_fake <- rbind(
-    theme_data,
-    round(stats::runif(ncol(theme_data)), 3)
-  )
+  ## fake feature values for all planning units, so the random numbers drawn
+  ## are the same whether or not the solution is cached; they are bound to
+  ## theme_data after subsetting, to avoid copying all of theme_data
+  fake_feature_data <- round(stats::runif(ncol(theme_data)), 3)
 
   # generate solution
   if (!isTRUE(cache$exists(key))) {
@@ -413,6 +427,10 @@ min_set_result <- function(area_data,
       Matrix::colSums(include_data) > 0 |
       Matrix::colSums(exclude_data) > 0  
     )
+    initial_rij <- rbind(
+      theme_data[, initial_pu_idx, drop = FALSE],
+      fake_feature_data[initial_pu_idx]
+    )
 
     ## generate initial prioritization problem with subset of planning units
     ## this is needed to prevent CBC from crashing, #158
@@ -421,7 +439,7 @@ min_set_result <- function(area_data,
       suppressWarnings(prioritizr::problem(
         x = cost[initial_pu_idx],
         features = features_inc_fake,
-        rij_matrix = theme_data_inc_fake[, initial_pu_idx, drop = FALSE])
+        rij_matrix = initial_rij)
       ) %>%
       prioritizr::add_min_set_objective() %>%
       prioritizr::add_manual_targets(targets_inc_fake) %>%
@@ -429,7 +447,8 @@ min_set_result <- function(area_data,
       #### set solver
       {if (try_gurobi) 
         prioritizr::add_gurobi_solver(
-          ., verbose = verbose, gap = gap_1, time_limit = time_limit_1
+          ., verbose = verbose, gap = gap_1, time_limit = time_limit_1,
+          threads = threads
         ) 
        else
          prioritizr::add_cbc_solver(
@@ -454,6 +473,9 @@ min_set_result <- function(area_data,
     initial_solution[initial_pu_idx] <- c(
       prioritizr::solve.ConservationProblem(initial_problem, run_checks = FALSE)
     )
+    ### free copies made for the initial problem
+    rm(initial_problem, initial_rij)
+    invisible(gc())
     ### store solution in cache
     cache$set(key, initial_solution)
   }
@@ -494,6 +516,8 @@ min_set_result <- function(area_data,
     con_data@x <- rwr_raw[con_data@i + 1] + rwr_raw[con_data@j + 1] # spatially cluster where there are a lot of rare things
     con_data <- prioritizr::rescale_matrix(con_data, max = 100)
     con_data <- Matrix::drop0(con_data)
+    rm(rwr, rwr_raw, initial_problem)
+    invisible(gc())
     ### generate prioritization
     main_problem <-
       suppressWarnings(
@@ -523,7 +547,8 @@ min_set_result <- function(area_data,
       {if (try_gurobi) 
         prioritizr::add_gurobi_solver(
           ., verbose = verbose, gap = gap_2, time_limit = time_limit_2,
-          start_solution = pmax(initial_solution, locked_in)
+          start_solution = pmax(initial_solution, locked_in),
+          threads = threads
         ) 
        else
          prioritizr::add_cbc_solver(
