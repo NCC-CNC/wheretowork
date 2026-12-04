@@ -342,37 +342,27 @@ min_set_result <- function(area_data,
   if (nrow(weight_data) > 0) {
     ## if weights present, then use data and settings
     ### normalize cost values
+    ### accumulate dense rows (avoids assigning dense rows into the sparse
+    ### matrix, which is slow at national scale)
     wn_idx <- which(weight_settings$status > 0)
-    wn <- weight_data[wn_idx, , drop = FALSE]
-    for (i in seq_len(nrow(wn))) {
+    cost <- numeric(ncol(weight_data))
+    for (i in wn_idx) {
       #### z-score weight data
-      wn[i, ] <- zscale(wn[i, ])
+      x <- zscale(weight_data[i, ])
       ### determine if zeros present in data
-      has_zero <- abs(min(wn[i, ], na.rm = TRUE)) < 1e-10
-      if (weight_settings$factor[wn_idx[i]] > 0) {
+      has_zero <- abs(min(x, na.rm = TRUE)) < 1e-10
+      if (weight_settings$factor[i] > 0) {
         ### if positive weight,
         ### then re-scale so that larger values mean lower costs
-        wn[i, ] <- scales::rescale(
-          wn[i, ], to = c(1, ifelse(has_zero, 0, 0.01))
-        )
+        x <- scales::rescale(x, to = c(1, ifelse(has_zero, 0, 0.01)))
       } else {
         ### if negative weight,
         ### then re-scale so that larger values mean higher costs
-        wn[i, ] <- scales::rescale(
-          wn[i, ], to = c(ifelse(has_zero, 0, 0.01), 1)
-        )
+        x <- scales::rescale(x, to = c(ifelse(has_zero, 0, 0.01), 1))
       }
+      ### apply factor and sum together all weight values
+      cost <- cost + abs(weight_settings$factor[i]) * x
     }
-
-    ### apply factors and status settings
-    cost <- matrix(
-      rep(abs(weight_settings$factor[wn_idx]), each = ncol(wn)),
-      byrow = TRUE,
-      nrow = nrow(wn),
-      ncol = ncol(wn)
-    )
-    ### calculate total cost by summing together all weight values
-    cost <- Matrix::colSums(cost * wn)
     ### re-scale cost values to avoid numerical issues
     cost <- scales::rescale(cost, to = c(0.01, 1000))
   } else {

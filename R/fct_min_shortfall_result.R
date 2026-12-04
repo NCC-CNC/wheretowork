@@ -304,9 +304,15 @@ min_shortfall_result <- function(area_budget_proportion,
   ]
   wn_data <- weight_data[wn_idx, , drop = FALSE]
   ## scale values to avoid numerical issues
-  for (i in seq_len(nrow(wn_data))) {
-    wn_data[i, ] <- wn_data[i, ] * (100 / max(abs(wn_data[i, ])))
-  }
+  ## (scale rows via a diagonal matrix, avoids assigning dense rows into the
+  ## sparse matrix, which is slow at national scale)
+  wn_scale <- vapply(
+    seq_len(nrow(wn_data)),
+    function(i) 100 / max(abs(wn_data[i, ])),
+    numeric(1)
+  )
+  wn_data <- Matrix::Diagonal(x = wn_scale) %*% wn_data
+  rownames(wn_data) <- rownames(weight_data)[wn_idx]
   ## negative weights are multiplied by -1 so high values are avoided
   wn_sign <- sign(weight_settings$factor[wn_idx])
   ## share the total weight importance in proportion to the factors
