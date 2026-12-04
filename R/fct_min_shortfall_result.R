@@ -503,14 +503,13 @@ min_shortfall_result <- function(area_budget_proportion,
   if (boundary_gap >= 1e-5) {
     ### calculate targets based on feature representation in initial solution
     main_targets <- targets
-    main_targets$target <- Matrix::rowSums(
-      matrix(
-        initial_solution,
-        byrow = TRUE,
-        ncol = ncol(rij_data), nrow = nrow(rij_data)
-      ) *
-      rij_data
-    )
+    ### (each non-zero value times its planning unit's solution value, as
+    ### multiplying by a dense matrix of the solution did, but without that
+    ### features x planning units matrix)
+    held <- methods::as(rij_data, "dgCMatrix")
+    held@x <- held@x * rep.int(initial_solution, diff(held@p))
+    main_targets$target <- Matrix::rowSums(held)
+    rm(held)
     ### prepare adjacency matrix for connectivity penalties
     ### note we use connectivity penalties because we want the solution
     ### to be as near as possible to the budget, even if the result has

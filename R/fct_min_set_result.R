@@ -485,7 +485,9 @@ min_set_result <- function(area_data,
     ### calculate cost constraint for new prioritization
     max_cost <- sum(initial_solution * cost) * (boundary_gap + 1)
     ### identify "important" planning units to lock in to speed up process
-    rwr <- prioritizr::eval_rare_richness_importance(
+    ### (same values as prioritizr::eval_rare_richness_importance(), without
+    ### its dense features x planning units matrices)
+    rwr <- eval_rare_richness_importance_sparse(
       initial_problem, initial_solution
     )
     if (any(rwr >= 1e-5)) { 
