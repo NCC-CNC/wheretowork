@@ -28,7 +28,8 @@ min_shortfall_result(
   id = uuid::UUIDgenerate(),
   try_gurobi = FALSE,
   weight_importance = 0.25,
-  min_budget_proportion = 0.99
+  min_budget_proportion = 0.99,
+  threads = 1
 )
 }
 \arguments{
@@ -99,6 +100,9 @@ Must be greater than 0 and no more than 1. Defaults to 0.25.}
 budget that the solution must use when weights are enabled and the goals
 cannot all be met (ranging between 0 and 1), or as much as is feasible.
 Defaults to 0.99.}
+
+\item{threads}{\code{integer} number of threads for the Gurobi solver.
+Ignored by the CBC solver. Defaults to 1.}
 }
 \value{
 A \link{Solution} object containing the solution.

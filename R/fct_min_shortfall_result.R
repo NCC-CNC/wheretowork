@@ -21,6 +21,9 @@ NULL
 #'   cannot all be met (ranging between 0 and 1), or as much as is feasible.
 #'   Defaults to 0.99.
 #'
+#' @param threads `integer` number of threads for the Gurobi solver.
+#'  Ignored by the CBC solver. Defaults to 1.
+#'
 #' @inherit min_set_result return
 #'
 #' @details
@@ -154,7 +157,8 @@ min_shortfall_result <- function(area_budget_proportion,
                                  id = uuid::UUIDgenerate(),
                                  try_gurobi = FALSE,
                                  weight_importance = 0.25,
-                                 min_budget_proportion = 0.99) {
+                                 min_budget_proportion = 0.99,
+                                 threads = 1) {
 
   # validate arguments
   assertthat::assert_that(
@@ -231,7 +235,10 @@ min_shortfall_result <- function(area_budget_proportion,
     assertthat::is.number(min_budget_proportion),
     assertthat::noNA(min_budget_proportion),
     isTRUE(min_budget_proportion >= 0),
-    isTRUE(min_budget_proportion <= 1)
+    isTRUE(min_budget_proportion <= 1),
+    ## threads
+    assertthat::is.count(threads),
+    assertthat::noNA(threads)
   )
   if (nrow(weight_settings) > 0) {
     assertthat::assert_that(
@@ -397,7 +404,8 @@ min_shortfall_result <- function(area_budget_proportion,
     ## if no weights are enabled, then just solve the primary problem
     if (length(wn_idx) == 0) {
       initial_problem <- add_wtw_solver(
-        initial_problem, try_gurobi = try_gurobi, verbose = verbose,
+        initial_problem, try_gurobi = try_gurobi, threads = threads,
+        verbose = verbose,
         gap = gap_1, time_limit = time_limit_1
       )
       initial_raw_solution <-
@@ -414,7 +422,8 @@ min_shortfall_result <- function(area_budget_proportion,
       if (!isTRUE(cache$exists(primary_key))) {
         primary_solution <- prioritizr::solve.ConservationProblem(
           add_wtw_solver(
-            initial_problem, try_gurobi = try_gurobi, verbose = verbose,
+            initial_problem, try_gurobi = try_gurobi, threads = threads,
+            verbose = verbose,
             gap = gap_1, time_limit = time_limit_1
           ),
           run_checks = FALSE
@@ -464,7 +473,8 @@ min_shortfall_result <- function(area_budget_proportion,
           verbose = verbose
         ) %>%
         add_wtw_solver(
-          try_gurobi = try_gurobi, verbose = verbose,
+          try_gurobi = try_gurobi, threads = threads,
+          verbose = verbose,
           gap = gap_1, time_limit = time_limit_1
         )
       ### solve problem
@@ -538,7 +548,8 @@ min_shortfall_result <- function(area_budget_proportion,
       ) %>%
       prioritizr::add_binary_decisions() %>%
       add_wtw_solver(
-        try_gurobi = try_gurobi, verbose = verbose,
+        try_gurobi = try_gurobi, threads = threads,
+        verbose = verbose,
         gap = gap_2, time_limit = time_limit_2,
         start_solution = initial_solution
       )
