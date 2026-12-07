@@ -377,14 +377,20 @@ enc2ascii <- function(x) {
 #' @param threads `integer` number of threads for Gurobi. Ignored by CBC.
 #'   Defaults to 1, which is also Gurobi's default in prioritizr.
 #'
+#' @param control `list` of extra Gurobi parameters (e.g.
+#'   `list(Method = 2, NoRelHeurTime = 3600)`). Ignored by CBC.
+#'   Defaults to an empty list (Gurobi's defaults).
+#'
 #' @param ... arguments passed to the solver.
 #'
 #' @return An updated version of `x` with the solver added.
 #'
 #' @noRd
-add_wtw_solver <- function(x, try_gurobi, threads = 1, ...) {
+add_wtw_solver <- function(x, try_gurobi, threads = 1, control = list(),
+                           ...) {
   if (isTRUE(try_gurobi)) {
-    prioritizr::add_gurobi_solver(x, threads = threads, ...)
+    prioritizr::add_gurobi_solver(x, threads = threads, control = control,
+                                  ...)
   } else {
     prioritizr::add_cbc_solver(x, ...)
   }

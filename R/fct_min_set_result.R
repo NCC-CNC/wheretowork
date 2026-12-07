@@ -64,6 +64,11 @@ NULL
 #' @param threads `integer` number of threads for the Gurobi solver.
 #'  Ignored by the CBC solver. Defaults to 1.
 #'
+#' @param gurobi_control_2 `list` of extra Gurobi parameters for the
+#'  spatial clustering (second) solve only, e.g.
+#'  `list(Method = 2, NoRelHeurTime = 3600)`. Ignored by the CBC solver.
+#'  Defaults to an empty list (Gurobi's defaults).
+#'
 #' @return A [Solution] object containing the solution.
 #'
 #' @examples
@@ -180,7 +185,8 @@ min_set_result <- function(area_data,
                            verbose = FALSE,
                            id = uuid::UUIDgenerate(),
                            try_gurobi = FALSE,
-                           threads = 1) {
+                           threads = 1,
+                           gurobi_control_2 = list()) {
   
   # validate arguments
   assertthat::assert_that(
@@ -244,7 +250,9 @@ min_set_result <- function(area_data,
     assertthat::is.flag(try_gurobi),
     ## threads
     assertthat::is.count(threads),
-    assertthat::noNA(threads)
+    assertthat::noNA(threads),
+    ## gurobi_control_2
+    is.list(gurobi_control_2)
   )
   
   if (inherits(boundary_data, c("dsCMatrix", "dgCMatrix"))) {
@@ -540,8 +548,8 @@ min_set_result <- function(area_data,
         prioritizr::add_gurobi_solver(
           ., verbose = verbose, gap = gap_2, time_limit = time_limit_2,
           start_solution = pmax(initial_solution, locked_in),
-          threads = threads
-        ) 
+          threads = threads, control = gurobi_control_2
+        )
        else
          prioritizr::add_cbc_solver(
            ., verbose = verbose, gap = gap_2, time_limit = time_limit_2,

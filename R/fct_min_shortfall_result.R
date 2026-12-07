@@ -24,6 +24,8 @@ NULL
 #' @param threads `integer` number of threads for the Gurobi solver.
 #'  Ignored by the CBC solver. Defaults to 1.
 #'
+#' @inheritParams min_set_result
+#'
 #' @inherit min_set_result return
 #'
 #' @details
@@ -158,7 +160,8 @@ min_shortfall_result <- function(area_budget_proportion,
                                  try_gurobi = FALSE,
                                  weight_importance = 0.25,
                                  min_budget_proportion = 0.99,
-                                 threads = 1) {
+                                 threads = 1,
+                                 gurobi_control_2 = list()) {
 
   # validate arguments
   assertthat::assert_that(
@@ -238,7 +241,9 @@ min_shortfall_result <- function(area_budget_proportion,
     isTRUE(min_budget_proportion <= 1),
     ## threads
     assertthat::is.count(threads),
-    assertthat::noNA(threads)
+    assertthat::noNA(threads),
+    ## gurobi_control_2
+    is.list(gurobi_control_2)
   )
   if (nrow(weight_settings) > 0) {
     assertthat::assert_that(
@@ -548,6 +553,7 @@ min_shortfall_result <- function(area_budget_proportion,
       prioritizr::add_binary_decisions() %>%
       add_wtw_solver(
         try_gurobi = try_gurobi, threads = threads,
+        control = gurobi_control_2,
         verbose = verbose,
         gap = gap_2, time_limit = time_limit_2,
         start_solution = initial_solution
