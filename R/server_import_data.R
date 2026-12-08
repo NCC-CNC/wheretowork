@@ -93,13 +93,15 @@ import_data <- function(x, mode) {
       hide = TRUE,
       disable = ifelse(shiny::isTruthy(x$dataset$get_boundary_data()), FALSE, TRUE),
       tool_tip =
-        "Specify how much effort that should be spent on promoting spatial 
-        clustering in the solution. When no budget is specified, this controls 
-        the extra amount of land (above what is needed to meet the goals) 
-        that should be selected to maximize spatial clustering (as a percentage). 
-        When a budget is specified, this controls the percentage of the total 
-        area budget that should be dedicated towards promoting spatial 
-        clustering.",
+        "Specify how much effort that should be spent on promoting spatial
+        clustering in the solution. Higher values promote larger clusters.
+        When no budget is specified, this also controls the extra amount of
+        land (above what is needed to meet the goals) that can be selected to
+        promote spatial clustering (as a percentage). When a budget is
+        specified, goals that are met remain met, and this also controls how
+        much the amount held for other features, and the value of each
+        weight, can be reduced to promote spatial clustering (as a
+        percentage).",
       id = "spatial_parameter"
     )
   

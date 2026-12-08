@@ -19,8 +19,7 @@ test_that("budget exceeded by locked in planning units", {
     exclude_data = exclude_data,
     exclude_settings = exclude_settings,
     overlap = FALSE,
-    area_budget_proportion = 0.1,
-    boundary_gap = 0
+    area_budget_proportion = 0.1
   )
   # run tests
   expect_identical(x$locked_in, c(rep(FALSE, 5), rep(TRUE, 5)))
@@ -47,8 +46,7 @@ test_that("budget not exceeded given sufficient budget", {
     exclude_data = exclude_data,
     exclude_settings = exclude_settings,
     overlap = FALSE,
-    area_budget_proportion = 1,
-    boundary_gap = 0
+    area_budget_proportion = 1
   )
   # run tests
   expect_false(x$exceeded)
@@ -74,8 +72,7 @@ test_that("override includes excuses overlapping area from the budget", {
     exclude_data = exclude_data,
     exclude_settings = exclude_settings,
     overlap = FALSE,
-    area_budget_proportion = 0.1,
-    boundary_gap = 0
+    area_budget_proportion = 0.1
   )
   # calculate result with overriding includes (excludes win precedence)
   x2 <- calculate_area_budget_data(
@@ -85,8 +82,7 @@ test_that("override includes excuses overlapping area from the budget", {
     exclude_data = exclude_data,
     exclude_settings = exclude_settings,
     overlap = TRUE,
-    area_budget_proportion = 0.1,
-    boundary_gap = 0
+    area_budget_proportion = 0.1
   )
   # run tests
   ## without the override, the include's full extent is locked in and

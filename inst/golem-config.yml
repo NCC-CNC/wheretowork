@@ -28,12 +28,12 @@ default:
 
   ## optimality gap
   solver_gap_1: 0.1 # 10% from optimality for initial optimization
-  solver_gap_2: 0.5 # 50% from optimality for spatial clustering optimization
+  solver_gap_2: 0.01 # 1% from optimality for each spatial clustering pass
 
   ## time limit (seconds) for generating solutions
   ## i.e. maximum time that users should wait for when generating solutions
   solver_time_limit_1: 3600 # one hour for generating initial solution
-  solver_time_limit_2: 300 # 5 minutes for spatial clustering optimization
+  solver_time_limit_2: 300 # 5 minutes in total for spatial clustering passes
 
   ## default total relative importance of the weights compared with the goals
   ## (which have a relative importance of 1) when using an area budget,

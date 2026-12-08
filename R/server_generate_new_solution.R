@@ -145,8 +145,7 @@ server_generate_new_solution <- quote({
         exclude_data = curr_exclude_data,
         exclude_settings = curr_exclude_settings,
         overlap = curr_overlap,
-        area_budget_proportion = curr_area_budget,
-        boundary_gap = curr_boundary_gap
+        area_budget_proportion = curr_area_budget
       )
       if (curr_budget_info$exceeded) {
         ### calculate real areas (in km2) for the budget and selected

@@ -65,11 +65,19 @@ or or \code{NA}.}
 optimization.
 Defaults to 0.}
 
-\item{gap_2}{\code{numeric} relative optimality gap value for spatial clustering.
+\item{gap_2}{\code{numeric} relative optimality gap value for each spatial
+clustering pass.
 Defaults to 0.}
 
 \item{boundary_gap}{\code{numeric} value used to control
-the level of spatial clustering in the solution. Defaults to 0.1.}
+the level of spatial clustering in the solution. Higher values promote
+larger clusters. For the minimum set
+formulation, this is also the proportion by which the total cost of the
+solution can increase to promote spatial clustering. For the minimum
+shortfall formulation, this is also the proportion by which the amount held
+for each feature that does not meet its goal, and the value of each
+weight, can be reduced to promote spatial clustering (goals that are met
+remain met). Defaults to 0.1.}
 
 \item{cache}{\code{\link[cachem:cache_mem]{cachem::cache_mem()}} object used to cache intermediate
 calculations.
@@ -79,8 +87,8 @@ Defaults to an empty cache such that (effectively) no cache is used.}
 optimization run.
 Defaults to the maximum integer.}
 
-\item{time_limit_2}{\code{numeric} time limit (seconds) for spatial clustering
-optimization run.
+\item{time_limit_2}{\code{numeric} total time limit (seconds) for the spatial
+clustering optimization runs.
 Defaults to the maximum integer.}
 
 \item{verbose}{\code{logical} value indicating if information should be
@@ -121,6 +129,10 @@ enabled. The goals are first solved alone to find out if they can all be
 met within the area budget, and this result is stored in \code{cache}. If they
 can, then solutions must meet them; otherwise solutions must use at least
 \code{min_budget_proportion} of the area budget.
+
+The initial solution uses the full area budget. If \code{boundary_gap} is
+greater than zero, then spatial clustering is then promoted as described
+in \code{\link[=min_set_result]{min_set_result()}}, subject to the area budget.
 }
 \examples{
 # find data file paths

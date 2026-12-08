@@ -23,8 +23,6 @@ NULL
 #' \item{cost}{`numeric` vector of planning unit costs (area relative to
 #'   the largest planning unit, with a minimum of 0.01).}
 #' \item{total_budget}{`numeric` total area budget.}
-#' \item{initial_budget}{`numeric` area budget available prior to spatial
-#'   clustering.}
 #' \item{exceeded}{`logical` indicating if the cost of the locked in
 #'   planning units exceeds the area budget.}
 #' }
@@ -36,8 +34,7 @@ calculate_area_budget_data <- function(area_data,
                                         exclude_data,
                                         exclude_settings,
                                         overlap,
-                                        area_budget_proportion,
-                                        boundary_gap) {
+                                        area_budget_proportion) {
   # calculate locked in values
   if (nrow(include_data) > 0) {
     ## if includes present, then use data and settings
@@ -77,13 +74,8 @@ calculate_area_budget_data <- function(area_data,
   # calculate cost values, clamped to a min of 0.01 to avoid solver errors
   cost <- pmax(area_data / max(area_data), 0.01)
 
-  # calculate budgets for multi-objective optimization
+  # calculate budget
   total_budget <- sum(cost) * area_budget_proportion
-  if (boundary_gap >= 1e-5) {
-    initial_budget <- (1 - boundary_gap) * total_budget
-  } else {
-    initial_budget <- total_budget
-  }
 
   # return result
   list(
@@ -91,7 +83,6 @@ calculate_area_budget_data <- function(area_data,
     locked_out = locked_out,
     cost = cost,
     total_budget = total_budget,
-    initial_budget = initial_budget,
-    exceeded = sum(cost[locked_in]) > min(initial_budget, total_budget)
+    exceeded = sum(cost[locked_in]) > total_budget
   )
 }

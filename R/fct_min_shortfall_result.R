@@ -38,6 +38,10 @@ NULL
 #' can, then solutions must meet them; otherwise solutions must use at least
 #' `min_budget_proportion` of the area budget.
 #'
+#' The initial solution uses the full area budget. If `boundary_gap` is
+#' greater than zero, then spatial clustering is then promoted as described
+#' in [min_set_result()], subject to the area budget.
+#'
 #' @examples
 #' # find data file paths
 #' f1 <- system.file(
@@ -285,8 +289,7 @@ min_shortfall_result <- function(area_budget_proportion,
     exclude_data = exclude_data,
     exclude_settings = exclude_settings,
     overlap = overlap,
-    area_budget_proportion = area_budget_proportion,
-    boundary_gap = boundary_gap
+    area_budget_proportion = area_budget_proportion
   )
   locked_in <- budget_info$locked_in
   locked_out <- budget_info$locked_out
@@ -316,7 +319,6 @@ min_shortfall_result <- function(area_budget_proportion,
   # extract cost and budget values calculated above
   cost <- budget_info$cost
   total_budget <- budget_info$total_budget
-  initial_budget <- budget_info$initial_budget
 
   # verify that problem if feasible with locked in planning units
   if (budget_info$exceeded) {
@@ -334,8 +336,6 @@ min_shortfall_result <- function(area_budget_proportion,
       excludes = exclude_settings,
       overlap = overlap,
       area_budget_proportion = area_budget_proportion,
-      ## spatial clustering reduces the budget for the initial solution
-      initial_budget = initial_budget,
       weight_importance = weight_importance,
       min_budget_proportion = min_budget_proportion,
       try_gurobi = try_gurobi
@@ -357,8 +357,8 @@ min_shortfall_result <- function(area_budget_proportion,
     initial_min_budget <- 0
     if (length(initial_avail_cost) > 0) {
       initial_min_budget <- min(
-        min_budget_proportion * initial_budget,
-        initial_budget - max(initial_avail_cost),
+        min_budget_proportion * total_budget,
+        total_budget - max(initial_avail_cost),
         sum(initial_avail_cost)
       )
     }
@@ -372,7 +372,7 @@ min_shortfall_result <- function(area_budget_proportion,
         features = features,
         rij_matrix = rij_data[, initial_pu_idx, drop = FALSE])
       ) %>%
-      prioritizr::add_min_shortfall_objective(budget = initial_budget) %>%
+      prioritizr::add_min_shortfall_objective(budget = total_budget) %>%
       prioritizr::add_manual_targets(targets) %>%
       prioritizr::add_binary_decisions()
 
@@ -402,7 +402,7 @@ min_shortfall_result <- function(area_budget_proportion,
       primary_key <- digest::digest(
         list(
           "primary", targets, initial_pu_idx, locked_in[initial_pu_idx],
-          locked_out[initial_pu_idx], initial_budget, try_gurobi
+          locked_out[initial_pu_idx], total_budget, try_gurobi
         )
       )
       if (!isTRUE(cache$exists(primary_key))) {
@@ -481,131 +481,58 @@ min_shortfall_result <- function(area_budget_proportion,
     x = cost, features = features, rij_matrix = rij_data
   ))
 
-  # generate second prioritization
-  ## this formulation aims to minimize fragmentation,
-  ## whilst ensuring that total cost does do not exceed the budget
+  # promote spatial clustering, #469
+  ## this re-selects planning units to improve spatial clustering, whilst
+  ## using no more than the area budget, ensuring that goals met by the
+  ## initial solution are still met, and allowing the amount held for other
+  ## features and the value of each weight to be no more than boundary_gap
+  ## (as a proportion) worse than in the initial solution
   if (boundary_gap >= 1e-5) {
-    ### calculate targets based on feature representation in initial solution
-    main_targets <- targets
-    main_targets$target <- Matrix::rowSums(
-      matrix(
-        initial_solution,
-        byrow = TRUE,
-        ncol = ncol(rij_data), nrow = nrow(rij_data)
-      ) *
-      rij_data
-    )
-    ### prepare adjacency matrix for connectivity penalties
-    ### note we use connectivity penalties because we want the solution
-    ### to be as near as possible to the budget, even if the result has
-    ### high perimeter because we included planning units with high perimeter
-    adj_data <- boundary_data
-    adj_data@x <- rep(1, length(adj_data@x))
-    Matrix::diag(adj_data) <- 0
-    adj_data <- Matrix::drop0(adj_data)
-    ### generate prioritization
-    main_problem <-
-      suppressWarnings(
-        prioritizr::problem(
-          rep(0, length(cost)),
-          rbind(
-            features,
-            data.frame(id = nrow(main_targets) + 1, name = "cost")
-          ),
-          rbind(rij_data, cost)
-        )
-      ) %>%
-      prioritizr::add_min_set_objective() %>%
-      prioritizr::add_connectivity_penalties(
-        penalty = 1, data = adj_data
-      ) %>%
-      prioritizr::add_manual_targets(
-        rbind(
-          main_targets,
-          tibble::tibble(
-            feature = "cost",
-            type = "absolute",
-            sense = "<=",
-            target = total_budget
-          )
-        )
-      ) %>%
-      prioritizr::add_binary_decisions() %>%
-      add_wtw_solver(
-        try_gurobi = try_gurobi, verbose = verbose,
-        gap = gap_2, time_limit = time_limit_2,
-        start_solution = initial_solution
-      )
-
-    ### add locked in constraints if needed
-    if (any(locked_in)) {
-      main_problem <-
-        main_problem %>%
-        prioritizr::add_locked_in_constraints(locked_in)
-    }
-    ### add locked out constraints if needed
-    if (any(locked_out)) {
-      main_problem <-
-        main_problem %>%
-        prioritizr::add_locked_out_constraints(locked_out)
-    }    
-    ### add constraints so spatial clustering does not compromise the weights
-    ### (recording them so the solution can be checked against them)
-    wn_con_idx <- integer(0)
-    wn_con_threshold <- numeric(0)
-    wn_con_sense <- character(0)
+    ### calculate constraints so that clustering does not compromise weights
+    wn_con_threshold <- numeric(nrow(wn_data))
+    wn_con_sense <- character(nrow(wn_data))
     for (i in seq_along(wn_idx)) {
       wn_initial <- sum(initial_solution * wn_data[i, ])
       if (wn_sign[i] > 0) {
-        wn_threshold <- floor(wn_initial * 1e+3) / 1e+3
-        wn_sense <- ">="
-      } else if (initial_budget > 1e-5) {
-        wn_threshold <-
-          ceiling(wn_initial * (total_budget / initial_budget) * 1e+3) / 1e+3
-        wn_sense <- "<="
+        wn_con_threshold[i] <-
+          floor(wn_initial * (1 - boundary_gap) * 1e+3) / 1e+3
+        wn_con_sense[i] <- ">="
       } else {
-        next
+        wn_con_threshold[i] <-
+          ceiling(wn_initial * (1 + boundary_gap) * 1e+3) / 1e+3
+        wn_con_sense[i] <- "<="
       }
-      main_problem <- prioritizr::add_linear_constraints(
-        main_problem,
-        threshold = wn_threshold,
-        sense = wn_sense,
-        data = wn_data[i, ]
-      )
-      wn_con_idx <- c(wn_con_idx, i)
-      wn_con_threshold <- c(wn_con_threshold, wn_threshold)
-      wn_con_sense <- c(wn_con_sense, wn_sense)
     }
     ### generate solution
-    main_solution <-
-      c(prioritizr::solve.ConservationProblem(main_problem, run_checks = FALSE))
-    ### if the solver reached its time limit without finding a valid solution,
-    ### then it can return values that do not meet the constraints,
-    ### so fall back to the initial solution (which always meets them), #469
-    if (
-      !solution_meets_constraints(
-        main_solution,
-        rbind(rij_data, cost, wn_data[wn_con_idx, , drop = FALSE]),
-        c(main_targets$target, total_budget, wn_con_threshold),
-        c(main_targets$sense, "<=", wn_con_sense)
-      ) ||
-      any(main_solution[locked_in] < 0.5) ||
-      any(main_solution[locked_out] > 0.5)
-    ) {
-      main_solution <- initial_solution
-    }
+    main_solution <- cluster_solution(
+      solution = initial_solution,
+      boundary_data = boundary_data,
+      theme_data = rij_data,
+      targets = targets$target,
+      tolerance = boundary_gap,
+      cost = cost,
+      budget = total_budget,
+      data = wn_data,
+      threshold = wn_con_threshold,
+      sense = wn_con_sense,
+      locked_in = locked_in,
+      locked_out = locked_out,
+      try_gurobi = try_gurobi,
+      verbose = verbose,
+      gap = gap_2,
+      time_limit = time_limit_2,
+      radius = clustering_radius(boundary_gap)
+    )
   } else {
-    ### if the boundary_gap setting is very low,
-    ### then we will just use the initial solution because the
-    ### second prioritization is unlikely to be very different from the first
+    ### if the boundary_gap setting is very low, then just use the
+    ### initial solution
     main_solution <- initial_solution
-    main_problem <- initial_problem
   }
 
   # calculate spatial variables
   total_area <- sum(main_solution * area_data)
   total_perimeter <- prioritizr::eval_boundary_summary(
-    x = main_problem,
+    x = initial_problem,
     solution = main_solution,
     data = boundary_data
   )$boundary[[1]]

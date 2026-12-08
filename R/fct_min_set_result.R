@@ -37,11 +37,19 @@ NULL
 #'   optimization.
 #'   Defaults to 0.
 #'
-#' @param gap_2 `numeric` relative optimality gap value for spatial clustering.
+#' @param gap_2 `numeric` relative optimality gap value for each spatial
+#'   clustering pass.
 #'   Defaults to 0.
 #'
 #' @param boundary_gap `numeric` value used to control
-#'   the level of spatial clustering in the solution. Defaults to 0.1.
+#'   the level of spatial clustering in the solution. Higher values promote
+#'   larger clusters. For the minimum set
+#'   formulation, this is also the proportion by which the total cost of the
+#'   solution can increase to promote spatial clustering. For the minimum
+#'   shortfall formulation, this is also the proportion by which the amount held
+#'   for each feature that does not meet its goal, and the value of each
+#'   weight, can be reduced to promote spatial clustering (goals that are met
+#'   remain met). Defaults to 0.1.
 #'
 #' @param cache [cachem::cache_mem()] object used to cache intermediate
 #'  calculations.
@@ -51,8 +59,8 @@ NULL
 #'   optimization run.
 #'  Defaults to the maximum integer.
 #'
-#' @param time_limit_2 `numeric` time limit (seconds) for spatial clustering
-#'   optimization run.
+#' @param time_limit_2 `numeric` total time limit (seconds) for the spatial
+#'   clustering optimization runs.
 #'  Defaults to the maximum integer.
 #'
 #' @param verbose `logical` value indicating if information should be
@@ -62,6 +70,22 @@ NULL
 #'  used when generating solutions. Defaults to `FALSE`.
 #'
 #' @return A [Solution] object containing the solution.
+#'
+#' @details
+#' If `boundary_gap` is greater than zero, then spatial clustering is
+#' promoted after the initial solution is generated. Each planning unit is
+#' given a score by repeatedly averaging the initial solution over the
+#' planning unit and its neighbors, so that planning units in and around
+#' dense clusters of selected planning units have higher scores. The number
+#' of times the solution is averaged increases with `boundary_gap` (from 4
+#' to 32), so that higher values promote larger clusters. A new
+#' solution is then generated that maximizes the total score of the selected
+#' planning units, subject to constraints that it performs no worse than the
+#' initial solution (within the tolerance set by `boundary_gap`). This is
+#' repeated (up to three times) using the new solution until it no longer
+#' changes. The initial solution is used as the starting solution, so if the
+#' solver reaches its time limit, then the solution is no worse than the
+#' initial solution.
 #'
 #' @examples
 #' # find data file paths
@@ -466,115 +490,44 @@ min_set_result <- function(area_data,
     x = cost, features = features, rij_matrix = theme_data
   ))
 
-  # generate second prioritization
-  ## this formulation aims to minimize fragmentation,
-  ## whilst ensuring that total cost does do not exceed a threshold
-  if ((boundary_gap >= 1e-5) && inherits(boundary_data, c("dsCMatrix", "dgCMatrix"))) {
-    ### calculate cost constraint for new prioritization
-    max_cost <- sum(initial_solution * cost) * (boundary_gap + 1)
-    ### identify "important" planning units to lock in to speed up process
-    rwr <- prioritizr::eval_rare_richness_importance(
-      initial_problem, initial_solution
+  # promote spatial clustering, #469
+  ## this re-selects planning units to improve spatial clustering, whilst
+  ## ensuring that the goals are still met and that the total cost is no
+  ## more than boundary_gap (as a proportion) higher than the initial solution
+  if (
+    (boundary_gap >= 1e-5) &&
+    inherits(boundary_data, c("dsCMatrix", "dgCMatrix"))
+  ) {
+    main_solution <- cluster_solution(
+      solution = initial_solution,
+      boundary_data = boundary_data,
+      theme_data = theme_data,
+      targets = targets$target,
+      tolerance = 0,
+      cost = cost,
+      budget = sum(initial_solution * cost) * (boundary_gap + 1),
+      data = weight_data[integer(0), , drop = FALSE],
+      threshold = numeric(0),
+      sense = character(0),
+      locked_in = locked_in,
+      locked_out = locked_out,
+      try_gurobi = try_gurobi,
+      verbose = verbose,
+      gap = gap_2,
+      time_limit = time_limit_2,
+      radius = clustering_radius(boundary_gap)
     )
-    if (any(rwr >= 1e-5)) { 
-      rwr_threshold <- stats::median(rwr[rwr > 1e-5])
-      locked_in <- locked_in | ((rwr >= rwr_threshold) & (rwr > 1e-5))
-    }
-    locked_in <- locked_in & !locked_out
-    ### prepare boundary data as connectivity data based on "importance"
-    #### calculate importance
-    rwr_raw <- prioritizr_internal_eval_rare_richness_importance(
-      initial_problem, seq_along(cost), TRUE
-    )
-    #### create matrix
-    con_data <- boundary_data
-    Matrix::diag(con_data) <- 0 # make diagonal all 0's, we want to know the relationship between planning units
-    con_data <- Matrix::drop0(con_data) # drop 0's
-    con_data <- methods::as(methods::as(con_data, "generalMatrix"), "TsparseMatrix") # convert to TsparseMatrix
-    con_data@x <- rwr_raw[con_data@i + 1] + rwr_raw[con_data@j + 1] # spatially cluster where there are a lot of rare things
-    con_data <- prioritizr::rescale_matrix(con_data, max = 100)
-    con_data <- Matrix::drop0(con_data)
-    ### generate prioritization
-    main_problem <-
-      suppressWarnings(
-        prioritizr::problem(
-          rep(0, length(cost)),
-          rbind(features, data.frame(id = nrow(targets) + 1, name = "cost")),
-          rbind(theme_data, cost)
-        )
-      ) %>%
-      prioritizr::add_min_set_objective() %>%
-      prioritizr::add_connectivity_penalties(
-        penalty = 1, data = con_data
-      ) %>%
-      prioritizr::add_manual_targets(
-        rbind(
-          targets,
-          tibble::tibble(
-            feature = "cost",
-            type = "absolute",
-            sense = "<=",
-            target = max_cost
-          )
-        )
-      ) %>%
-      prioritizr::add_binary_decisions() %>%
-      #### set solver
-      {if (try_gurobi) 
-        prioritizr::add_gurobi_solver(
-          ., verbose = verbose, gap = gap_2, time_limit = time_limit_2,
-          start_solution = pmax(initial_solution, locked_in)
-        ) 
-       else
-         prioritizr::add_cbc_solver(
-           ., verbose = verbose, gap = gap_2, time_limit = time_limit_2,
-           start_solution = pmax(initial_solution, locked_in)
-        )
-      }
-    
-    ### add locked in constraints if needed
-    if (any(locked_in)) {
-      main_problem <-
-        main_problem %>%
-        prioritizr::add_locked_in_constraints(locked_in)
-    }
-    ### add locked out constraints if needed
-    if (any(locked_out)) {
-      main_problem <-
-        main_problem %>%
-        prioritizr::add_locked_out_constraints(locked_out)
-    }    
-    ### generate solution
-    main_solution <-
-      c(prioritizr::solve.ConservationProblem(main_problem, run_checks = FALSE))
-    ### if the solver reached its time limit without finding a valid solution,
-    ### then it can return values that do not meet the constraints,
-    ### so fall back to the initial solution (which always meets them), #469
-    if (
-      !solution_meets_constraints(
-        main_solution,
-        rbind(theme_data, cost),
-        c(targets$target, max_cost),
-        c(targets$sense, "<=")
-      ) ||
-      any(main_solution[locked_in] < 0.5) ||
-      any(main_solution[locked_out] > 0.5)
-    ) {
-      main_solution <- initial_solution
-    }
   } else {
-    ### if the boundary_gap setting is very low,
-    ### then we will just use the initial solution because the
-    ### second prioritization is unlikely to be very different from the first
+    ### if the boundary_gap setting is very low, then just use the
+    ### initial solution
     main_solution <- initial_solution
-    main_problem <- initial_problem
   }
 
   # calculate spatial variables
   total_area <- sum(main_solution * area_data)
   if (inherits(boundary_data, c("dsCMatrix", "dgCMatrix"))) {
     total_perimeter <- prioritizr::eval_boundary_summary(
-      x = main_problem,
+      x = initial_problem,
       solution = main_solution,
       data = boundary_data
     )$boundary[[1]]
