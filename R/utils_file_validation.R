@@ -37,6 +37,11 @@ is_valid_configuration_file <- function(x) {
     return("Error: YAML file is missing data")
   }
 
+  # check if YAML file contains at least one theme
+  if (length(f$themes) == 0) {
+    return("Error: YAML file must contain at least one theme")
+  }
+
   # return success
   TRUE
 }
@@ -92,8 +97,6 @@ is_valid_spatial_file <- function(x) {
     ## verify projection (vector)
     if (is.na(methods::as(sf::st_crs(f), "CRS"))) {
       return("Error: coordinate reference system must be defined")
-    } else if (sf::st_is_longlat(f)) {
-      return("Warning: projected coordinate system recommended")
     }
   } else if (any(endsWith(x, ".tif"))) {
     ## extract tif file
@@ -108,8 +111,6 @@ is_valid_spatial_file <- function(x) {
     ## verify projection (raster)
     if (is.na(methods::as(sf::st_crs(f), "CRS"))) {
       return("Error: coordinate reference system must be defined")
-    } else if (terra::is.lonlat(f)) {
-      return("Error: projected coordinate system required")
     }
   } else {
     ## throw error because file is not ESRI Shapefile or GeoTIFF
@@ -212,4 +213,24 @@ is_valid_boundary_file <- function(x) {
 
   # return success
   TRUE
+}
+
+#' Manual uploads ready?
+#'
+#' Check if all the files required to import a project using the manual
+#' upload option have been uploaded and validated.
+#'
+#' @param app_data `reactivevalues` or `list` containing the app state,
+#'   with the `configuration_path`, `spatial_path`, `attribute_path`, and
+#'   `boundary_path` elements set to `character` file paths once the
+#'   corresponding files have been validated.
+#'
+#' @return `logical` value.
+#'
+#' @noRd
+manual_uploads_ready <- function(app_data) {
+  is.character(app_data$configuration_path) &&
+    is.character(app_data$spatial_path) &&
+    is.character(app_data$attribute_path) &&
+    is.character(app_data$boundary_path)
 }

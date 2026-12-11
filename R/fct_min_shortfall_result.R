@@ -33,7 +33,12 @@ NULL
 #' [prioritizr::add_ref_point_approach()] subject to the same constraints as
 #' the solution. This requires additional optimization runs for each
 #' objective, so solutions take longer to generate as more weights are
-#' enabled. The goals are first solved alone to find out if they can all be
+#' enabled. These values are stored in `cache` for each objective, so they
+#' are only recalculated when the objective or the constraints change. When
+#' `try_gurobi` is `TRUE`, they are also recalculated when different weights
+#' are enabled or their signs change, because Gurobi can return different
+#' values (within the optimality gap) depending on the other objectives. The
+#' goals are first solved alone to find out if they can all be
 #' met within the area budget, and this result is stored in `cache`. If they
 #' can, then solutions must meet them; otherwise solutions must use at least
 #' `min_budget_proportion` of the area budget.
@@ -337,7 +342,8 @@ min_shortfall_result <- function(area_budget_proportion,
       ## spatial clustering reduces the budget for the initial solution
       initial_budget = initial_budget,
       weight_importance = weight_importance,
-      min_budget_proportion = min_budget_proportion
+      min_budget_proportion = min_budget_proportion,
+      try_gurobi = try_gurobi
     )
   )
 
@@ -401,7 +407,7 @@ min_shortfall_result <- function(area_budget_proportion,
       primary_key <- digest::digest(
         list(
           "primary", targets, initial_pu_idx, locked_in[initial_pu_idx],
-          locked_out[initial_pu_idx], initial_budget
+          locked_out[initial_pu_idx], initial_budget, try_gurobi
         )
       )
       if (!isTRUE(cache$exists(primary_key))) {
@@ -415,9 +421,10 @@ min_shortfall_result <- function(area_budget_proportion,
         cache$set(primary_key, attr(primary_solution, "objective")[[1]])
       }
       primary_shortfall <- cache$get(primary_key)
+      goals_met <- primary_shortfall < 1e-5
       ### if all goals can be met, then require them (and no minimum budget),
       ### otherwise require the minimum budget
-      if (primary_shortfall < 1e-5) {
+      if (goals_met) {
         for (i in seq_len(nrow(targets))) {
           initial_problem <- prioritizr::add_linear_constraints(
             initial_problem,
@@ -444,9 +451,43 @@ min_shortfall_result <- function(area_budget_proportion,
         ))
       })
       names(weight_problems) <- paste0("weight_", seq_along(wn_idx))
-      ### combine problems using the reference point approach, where the
-      ### best and worst values for each objective are calculated by
-      ### prioritizr (subject to all of the constraints)
+      ### the best and worst values for each objective depend only on the
+      ### objective itself and the constraints (not on the other weights or
+      ### the importances), so they are cached for each objective, #507.
+      ### however, Gurobi can return different values (within the optimality
+      ### gap) depending on the other objectives, so with Gurobi the values
+      ### are only reused when the same weights are enabled with the same signs
+      obj_set <- NULL
+      if (isTRUE(try_gurobi)) {
+        obj_set <- list(weight_settings$id[wn_idx], wn_sign)
+      }
+      obj_keys <- vapply(
+        c(list("primary"), lapply(seq_along(wn_idx), function(i) {
+          list(weight_settings$id[wn_idx[i]], wn_sign[i])
+        })),
+        function(obj) {
+          digest::digest(
+            list(
+              "ref_point", obj, obj_set, primary_key, goals_met,
+              initial_min_budget
+            )
+          )
+        },
+        character(1)
+      )
+      ### use cached best and worst values where available,
+      ### missing (NA) values are calculated by prioritizr (subject to all of
+      ### the constraints)
+      obj_best <- rep(NA_real_, length(obj_keys))
+      obj_worst <- rep(NA_real_, length(obj_keys))
+      for (i in seq_along(obj_keys)) {
+        if (isTRUE(cache$exists(obj_keys[[i]]))) {
+          obj_cached <- cache$get(obj_keys[[i]])
+          obj_best[[i]] <- obj_cached[[1]]
+          obj_worst[[i]] <- obj_cached[[2]]
+        }
+      }
+      ### combine problems using the reference point approach
       mo_problem <-
         do.call(
           prioritizr::multi_problem,
@@ -454,6 +495,8 @@ min_shortfall_result <- function(area_budget_proportion,
         ) %>%
         prioritizr::add_ref_point_approach(
           weights = c(1, wn_importance),
+          best = obj_best,
+          worst = obj_worst,
           verbose = verbose
         ) %>%
         add_wtw_solver(
@@ -464,6 +507,12 @@ min_shortfall_result <- function(area_budget_proportion,
       initial_raw_solution <- prioritizr::solve.MultiConservationProblem(
         mo_problem, run_checks = FALSE
       )
+      ### store best and worst values in cache
+      obj_best <- attr(initial_raw_solution, "best")
+      obj_worst <- attr(initial_raw_solution, "worst")
+      for (i in seq_along(obj_keys)) {
+        cache$set(obj_keys[[i]], c(obj_best[[i]], obj_worst[[i]]))
+      }
     }
     ## generate solution with all planning units
     initial_solution <- rep(0, length(cost))

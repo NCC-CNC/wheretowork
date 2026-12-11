@@ -28,6 +28,13 @@ app_ui <- function(request) {
           rel = "stylesheet",
           type = "text/css",
           href = "www/bootstrap-select-copy.min.css"
+        ),
+        ### maximum upload file size (MB), used by www/upload-errors.js
+        htmltools::tags$script(
+          sprintf(
+            "window.wtwUploadSizeLimit = %s;",
+            get_golem_config("upload_size_limit")
+          )
         )
       ),
 
