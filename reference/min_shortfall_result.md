@@ -175,7 +175,12 @@ by
 [`prioritizr::add_ref_point_approach()`](https://prioritizr.net/reference/add_ref_point_approach.html)
 subject to the same constraints as the solution. This requires
 additional optimization runs for each objective, so solutions take
-longer to generate as more weights are enabled. The goals are first
+longer to generate as more weights are enabled. These values are stored
+in `cache` for each objective, so they are only recalculated when the
+objective or the constraints change. When `try_gurobi` is `TRUE`, they
+are also recalculated when different weights are enabled or their signs
+change, because Gurobi can return different values (within the
+optimality gap) depending on the other objectives. The goals are first
 solved alone to find out if they can all be met within the area budget,
 and this result is stored in `cache`. If they can, then solutions must
 meet them; otherwise solutions must use at least `min_budget_proportion`

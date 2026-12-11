@@ -65,7 +65,7 @@ fr <- new_feature_results(f, held = 0.8)
 # print object
 print(fr)
 #> FeatureResults
-#>   id:      a39eda7b-cb3d-46a5-ab4e-0c8468128fec
+#>   id:      6ea30b1b-96cb-4f1a-a466-e438ee1baae8
 #>   status: TRUE
 #>   current: 0
 #>   goal: 0.2

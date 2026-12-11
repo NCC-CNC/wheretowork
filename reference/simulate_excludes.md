@@ -57,10 +57,10 @@ x <- simulate_excludes(dataset = d, n = 2)
 print(x)
 #> [[1]]
 #> Exclude
-#>   id:       12555d2e-08ff-4cd8-ae20-012aa69324d0
+#>   id:       5af190a4-4fca-4d38-b3d4-13b7fb030bae
 #>   name:     Uplands
 #>   variable: .../sim_raster_spatial.tif#Uplands [total: 134 ]
-#>   pane:  01a86c09-2186-408e-89a0-143776a232f8-Uplands
+#>   pane:  cd3c3958-e275-43b6-97ab-fcf4997d955f-Uplands
 #>   visible:  TRUE
 #>   invisible:  NA
 #>   loaded:  TRUE
@@ -71,10 +71,10 @@ print(x)
 #> 
 #> [[2]]
 #> Exclude
-#>   id:       ca9edead-0e9a-4afa-8e10-d55467abb44e
+#>   id:       9fdc2c61-47f0-40a1-abd4-c05e4ad75e86
 #>   name:     Expensive land
 #>   variable: .../sim_raster_spatial.tif#Expensive_land [total: 142 ]
-#>   pane:  9f8b2588-db1b-4734-8769-a52d97a4e8fb-Expensive_land
+#>   pane:  b12faf86-7213-41d6-b1ca-a917fe149366-Expensive_land
 #>   visible:  TRUE
 #>   invisible:  NA
 #>   loaded:  TRUE

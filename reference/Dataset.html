@@ -9,7 +9,7 @@ Dataset class"></head><body>
 
     <a class="navbar-brand me-2" href="../index.html">wheretowork</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.3.1</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.4.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -343,14 +343,25 @@ elements.</p>
 </div><p></p><hr><a id="method-Dataset-get_planning_unit_areas"></a><div class="section">
 <h3 id="method-get-planning-unit-areas-">Method <code>get_planning_unit_areas()</code><a class="anchor" aria-label="anchor" href="#method-get-planning-unit-areas-"></a></h3>
 <p>Get area values.
-These are calculated once and then cached.</p><div class="section">
+These are calculated once and then cached.
+Areas are always returned in square meters, regardless of the
+units of the coordinate reference system.
+For raster data with a geographic (longitude/latitude) coordinate
+reference system, cell areas are calculated geodesically
+(see <code><a href="https://rspatial.github.io/terra/reference/cellSize.html" class="external-link">terra::cellSize()</a></code>).
+For raster data with a projected coordinate reference system,
+cell areas are calculated from the resolution and converted from the
+units of the coordinate reference system.
+For vector data, areas are calculated using <code><a href="https://r-spatial.github.io/sf/reference/geos_measures.html" class="external-link">sf::st_area()</a></code>.
+If the coordinate reference system has no defined units, then
+the spatial data are assumed to be in meters.</p><div class="section">
 <h4 id="usage-13">Usage<a class="anchor" aria-label="anchor" href="#usage-13"></a></h4>
 <p></p><div class="r"><div class="sourceCode"><pre><code><span><span class="va">Dataset</span><span class="op">$</span><span class="fu">get_planning_unit_areas</span><span class="op">(</span><span class="op">)</span></span></code></pre></div><p></p></div>
 </div>
 
 <div class="section">
 <h4 id="returns-9">Returns<a class="anchor" aria-label="anchor" href="#returns-9"></a></h4>
-<p><code>numeric</code> vector of values.</p>
+<p><code>numeric</code> vector of values (m^2).</p>
 </div>
 
 </div><p></p><hr><a id="method-Dataset-get_index"></a><div class="section">
@@ -465,7 +476,7 @@ the data.</p></dd>
 
 
     <footer><div class="pkgdown-footer-left">
-  <p>Developed by Jeffrey O Hanson, Richard Schuster, Joseph Bennett, Jaimie Vincent.</p>
+  <p>Developed by Nature Conservancy of Canada and Carleton University. Written by Jeff Hanson.</p>
 </div>
 
 <div class="pkgdown-footer-right">

@@ -63,6 +63,14 @@ approach creates clean maps that look nicer in the *Where to Work*
 display. However, summing the area retains more information, especially
 in cases where some range polygons are smaller than the planning units.
 
+Themes that cover most of the planning units (e.g. broad species
+ranges), or that duplicate other Themes, provide little information
+about where to select planning units. If a project contains many of
+these, solutions can have arbitrary spatial patterns (see [Equally good
+solutions and spatial
+patterns](https://ncc-cnc.github.io/wheretowork/articles/wtw_theory.html#equalsolutions)
+in the Theory article).
+
 ##### Categorical data
 
 Categorical data need pre-processing for the *Where to Work* tool. These

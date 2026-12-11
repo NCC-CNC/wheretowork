@@ -126,10 +126,10 @@ e <- new_exclude(name = "Protected areas", variable = v)
 # print object
 print(e)
 #> Exclude
-#>   id:       4a033c9a-7304-41e9-9781-90064fbd9c88
+#>   id:       39df957d-99fb-4cb0-ac9f-e7aca1498c56
 #>   name:     Protected areas
 #>   variable: .../sim_raster_spatial.tif#Brown_necked_Parrot_Brown_necked_ [total: 483 ]
-#>   pane:  eaf92593-01d0-4691-87c7-fd2cc9724420-Brown_necked_Parrot_Brown_necked_
+#>   pane:  bc6f613b-72eb-40c2-a0be-bb0ab0693ebf-Brown_necked_Parrot_Brown_necked_
 #>   visible:  TRUE
 #>   invisible:  NA
 #>   loaded:  TRUE

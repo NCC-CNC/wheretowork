@@ -328,27 +328,47 @@ so feel free to skip this section).
 
 #### Weight with no area budget
 
-In *Where to Work*, the ‘budget’ being used when gathering planning
-units into a solution is the planning unit area (**under min set it
-currently defaults to 1 but we should change to area**). For the minimum
-set problem we are trying to meet the Goals while minimizing area. In
-the prioritizr world, this is referred to as the ‘cost’ of the planning
-unit. And in prioritizr, cost does not have to be area, it can be the
-literal cost to acquire a planning unit, or any other value assigned to
-planning units that governs how costly they are to add to a solution.
+For the minimum set problem we are trying to meet the Goals while
+minimizing the total ‘cost’ of the planning units in the solution. In
+prioritizr, cost does not have to be area, it can be the literal cost to
+acquire a planning unit, or any other value assigned to planning units
+that governs how costly they are to add to a solution.
 
-When applying Weights under the minimum set problem in *Where to Work*,
-we take advantage of this to change the cost of planning units based on
-the selected Weights. If no Weights are selected, the planning unit cost
-is simply the area of the planning unit (**currently defaults to 1**).
-If Weights are selected, the Weight layers are multiplied by the
-selected Weight factor (ranges from -100 to 100), rescaled, and summed
-together (when using multiple Weights). (**see \#329, need to explain
-that Weights should account for PU area in data prep**). The result is
-that planning units with higher values of positive Weights are assigned
-lower costs and will be preferred in solutions, and planning units with
-higher values for negative Weights are assigned higher costs and will be
-avoided.
+In *Where to Work*, if no Weights are selected, every planning unit is
+given a cost of 1, so that each planning unit has an equal chance of
+being selected and the solver minimizes the number of planning units in
+the solution. For raster data, where all planning units have the same
+area, this is the same as minimizing area. For vector data with planning
+units of different sizes, larger planning units will tend to be
+preferred, because they are likely to contain more of each Feature and
+so contribute more towards the Goals.
+
+When applying Weights under the minimum set problem, we take advantage
+of this to change the cost of planning units based on the selected
+Weights. If Weights are selected, each Weight layer is standardized and
+rescaled to range between 0 and 1, so that the units of the Weight do
+not matter. For positive Weights, this scale is reversed so that higher
+Weight values give lower costs. Each rescaled Weight is then multiplied
+by the absolute value of its factor (ranges from -100 to 100), the
+Weights are summed together (when using multiple Weights), and the
+result is rescaled again to give the final planning unit costs. The
+result is that planning units with higher values of positive Weights are
+assigned lower costs and will be preferred in solutions, and planning
+units with higher values for negative Weights are assigned higher costs
+and will be avoided. When preparing vector data, Weight values should be
+calculated by summing the values that overlap each planning unit (not
+averaging them), so that they reflect the size of each planning unit.
+Larger planning units will then have higher values, giving them higher
+costs for negative Weights and lower costs for positive Weights.
+
+Because the costs are rescaled after the Weights are summed, only the
+relative sizes of the factors matter. A single Weight has the same
+effect whatever the size of its factor (only the sign matters), and
+multiplying all of the factors by the same amount does not change the
+solution. The Goals are hard constraints, so planning units with high
+values for a negative Weight will still be selected when they are needed
+to meet the Goals. Only Excludes can prevent planning units from being
+selected.
 
 #### Weight with area-budget
 
@@ -419,11 +439,13 @@ the single best optimal solution will be returned. This comes with a
 time penalty since solving to optimality takes a certain amount of time
 depending on the complexity of the problem.
 
-Where to Work sets the optimality gap to 10% for the minimum set problem
-and 50% when using an area budget. This allows for much faster
-processing and means that the returned solutions will be within 10% or
-50% deviance of the optimal solution. The downside is that two *Where to
-Work* runs using the same inputs could return different solutions.
+Where to Work sets the optimality gap to 10% when generating solutions
+(both with and without an area budget), and 50% for the additional
+optimization run used for spatial clustering. This allows for much
+faster processing and means that the returned solutions will be within
+10% or 50% deviance of the optimal solution. The downside is that two
+*Where to Work* runs using the same inputs could return different
+solutions.
 
 If a user runs the exact same conservation problem twice in the same
 *Where to Work* session, it will cache the solution and simply return
@@ -439,6 +461,27 @@ complex by adding more Goals, higher Goals, and adding Includes and
 Excludes, the effect of the optimality gap decreases and in most cases
 that we have tested, the same solution is returned across different
 sessions.
+
+#### Equally good solutions and spatial patterns
+
+Some data can produce a very large number of equally good (or nearly
+equally good) solutions. This happens when many Features cover most of
+the planning units (e.g. broad species ranges or critical habitat), when
+several Features contain the same data, and when no Weights are used, so
+that every planning unit has the same cost. In these cases most planning
+units contribute the same amount towards the Goals, and the solver has
+no reason to prefer one over another. The planning units selected from
+among them are effectively arbitrary, and the spatial pattern of the
+solution should not be interpreted as meaningful. For example, the
+Gurobi solver can return solutions with bands or blocks of planning
+units, because the first solution it finds that is within the optimality
+gap is built by working through the planning units in order (for raster
+data, row by row). The CBC solver, or Gurobi with a smaller optimality
+gap, tends to return a scattered, “salt and pepper” pattern instead,
+which is equally arbitrary. To generate solutions that better reflect
+the underlying data, give the solver information that distinguishes
+between planning units, for example by using Weights, spatial
+clustering, or Features that do not cover most of the planning units.
 
 ## Advanced workflows
 

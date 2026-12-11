@@ -47,7 +47,7 @@ the *Where to Work* tool you can submit an issue (also known as a
 ticket) on the online bug tracker
 (<https://github.com/NCC-CNC/wheretowork/issues>). If you are not
 familiar with GitHub, please feel free to get in touch via email (please
-context <dan.wismer@natureconservancy.ca> or
+contact <shaun.astbury@natureconservancy.ca> or
 <marc.edwards@natureconservancy.ca>).
 
 ## Terminology and concepts
@@ -88,15 +88,19 @@ by Marxan.
 
 A Weight describes properties of places that can impede or improve
 conservation efforts. Set the Weight factor between -100 and 100 to
-indicate how important it is to avoid or cover (respectively) a given
-Weight in the solution. To completely avoid a Weight (e.g., to avoid
-areas with high human footprint), use a value of -100 (i.e. ensure that
-planning units with the lowest possible values in the Weight dataset are
-selected). To include as much of the Weight as possible (e.g., to
-include areas climate refugia), use a value of 100 (i.e. ensure that
-planning units with the highest possible values in the Weight dataset
-are selected). Setting a value of zero (deselecting the Weight using the
-toggle) means that it is not considered at all in the prioritization.
+indicate whether solutions should avoid or cover a given Weight. A
+negative factor means that planning units with lower values in the
+Weight dataset are preferred (e.g., to avoid areas with high human
+footprint), and a positive factor means that planning units with higher
+values are preferred (e.g., to include areas of climate refugia). When
+multiple Weights are used, the size of each factor sets its importance
+relative to the other Weights. When only one Weight is used, only the
+sign of the factor (positive or negative) matters. Weights are
+preferences rather than rules, so planning units with unfavourable
+Weight values will still be selected if they are needed to meet the
+Goals. To make sure that areas are never selected, use an Exclude
+instead. Deselecting the Weight using the toggle means that it is not
+considered at all in the prioritization.
 
 ### Includes
 
@@ -165,6 +169,13 @@ plugin currently under development. In most cases, a GIS technician
 would prepare these files specifically for your project. Please note
 that all four files need to be uploaded to the application.
 
+Each uploaded file must be no larger than 1 GB. This limit applies to
+each file separately (e.g., each of the files that make up an ESRI
+Shapefile), not to the total size of the files. If a spatial data file
+is larger than this limit and the planning units are grid cells, we
+recommend using the GeoTIFF format instead of the ESRI Shapefile format,
+because GeoTIFF files are typically much smaller.
+
 Instructions and example scripts for creating these files can be found
 in the [wtw-data-prep GitHub
 repository](https://github.com/NCC-CNC/wtw-data-prep).
@@ -187,6 +198,17 @@ with the same prefix and different file extensions. For example, when
 uploading an ESRI Shapefile called “spatial_data”, you must upload all
 four of the following files: `spatial_data.shp`, `spatial_data.prj`,
 `spatial_data.shx`, and `spatial_data.dbf`.
+
+The spatial data must have a defined coordinate reference system.
+Planning unit areas are calculated from the spatial data and reported in
+square kilometers, regardless of the units of the coordinate reference
+system (e.g., meters, feet, or degrees for geographic
+(longitude/latitude) data). However, the accuracy of these areas depends
+on the coordinate reference system. We recommend using an equal-area
+projection (e.g., Canada Albers Equal Area Conic, ESRI:102001).
+Projections that distort area, such as Web Mercator (EPSG:3857), will
+result in incorrect areas being reported (e.g., in the total area of
+solutions and the area budget).
 
 ##### Select attribute data
 
@@ -211,11 +233,19 @@ can be provided using the Marxan boundary data file format, wherein it
 contains the following three columns: `id1`, `id2`, and `boundary`. The
 `id1` and `id2` columns indicate the shared boundary between different
 planning units based on their spatial indices, and the `boundary` column
-indicates the length of these shared boundaries (e.g., 100 m). To encode
-the length of boundaries along the outer edge of the study area, the
-`id1` and `id2` columns can contain the same spatial index value. This
-data is used when the spatial clustering options are enabled (see
-below).
+indicates the length of these shared boundaries (e.g., 100 m). Boundary
+lengths must be in meters, regardless of the units of the spatial data’s
+coordinate reference system, and should be geodesic lengths for
+geographic (longitude/latitude) data. For example, if the spatial data
+use a coordinate reference system in feet, boundary lengths calculated
+in feet must be converted to meters before uploading (i.e., multiplied
+by 0.3048 for international feet, or 1200/3937 for US survey feet).
+Boundary lengths are not converted automatically, and boundary lengths
+in other units will result in an incorrect total perimeter being
+reported for solutions. To encode the length of boundaries along the
+outer edge of the study area, the `id1` and `id2` columns can contain
+the same spatial index value. This data is used when the spatial
+clustering options are enabled (see below).
 
 #### Spatial dataset
 
@@ -227,11 +257,16 @@ Excludes. Additionally, because the spatial dataset upload option
 involves creating a new project, this means that none of the Themes,
 Weights, or Includes/Excludes will have sensible default options (e.g.,
 Goals or factors) and the provenance of the underlying data is unknown.
-Note that the ESRI Shapefile format is a file format that spans multiple
-files with the same prefix and different file extensions. For example,
-when uploading an ESRI Shapefile called “spatial_data”, you must upload
-all four of the following files: `spatial_data.shp`, `spatial_data.prj`,
-`spatial_data.shx`, and `spatial_data.dbf`.
+As with project data, the spatial dataset must have a defined coordinate
+reference system, and an equal-area projection is recommended (see
+[Select spatial data](#select-spatial-data)). Each uploaded file must
+also be no larger than 1 GB (see [Upload project
+data](#upload-project-data)). Note that the ESRI Shapefile format is a
+file format that spans multiple files with the same prefix and different
+file extensions. For example, when uploading an ESRI Shapefile called
+“spatial_data”, you must upload all four of the following files:
+`spatial_data.shp`, `spatial_data.prj`, `spatial_data.shx`, and
+`spatial_data.dbf`.
 
 ## Sidebars
 
@@ -304,7 +339,14 @@ tool will consider both criteria, there may be trade-offs (e.g., some
 planning units might have high values for both Weights). In such cases,
 because -80 is much further away from zero than 20, we are saying that
 it is more important for solutions to decrease coverage of the second
-Weight than it is to increase coverage of the first Weight.
+Weight than it is to increase coverage of the first Weight. Only the
+ratios between the factors matter, so factors of 5 and -20 would have
+the same effect as factors of 20 and -80. This also means that if only
+one Weight is enabled, it has the same effect whatever the size of its
+factor, and only its sign matters. Weights do not override the Goals, so
+planning units with high values for a negative Weight can still be
+selected if they are needed to meet the Goals. Use Excludes to prevent
+areas from being selected.
 
 #### Includes
 

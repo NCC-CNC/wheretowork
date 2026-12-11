@@ -16,23 +16,23 @@ Useful links:
 
 ## Author
 
-**Maintainer**: Jeffrey O Hanson <jeffrey.hanson@uqconnect.edu.au>
-([ORCID](https://orcid.org/0000-0002-4716-6134))
+**Maintainer**: Shaun Astbury <shaun.astbury@natureconservancy.ca>
 
 Authors:
 
-- Richard Schuster <richard.schuster@glel.carleton.ca>
+- Jeffrey O Hanson <jeffrey.hanson@uqconnect.edu.au>
+  ([ORCID](https://orcid.org/0000-0002-4716-6134))
+
+- Richard Schuster <richard.schuster@natureconservancy.ca>
   ([ORCID](https://orcid.org/0000-0003-3191-7869))
 
 - Joseph Bennett
 
 - Jaimie Vincent
 
-Other contributors:
+- Dan Wismer
 
-- Dan Wismer <dan.wismer@natureconservancy.ca> \[contributor\]
-
-- Marc Edwards <marc.edwards@natureconservancy.ca> \[contributor\]
+- Marc Edwards <marc.edwards@natureconservancy.ca>
 
 ## Examples
 

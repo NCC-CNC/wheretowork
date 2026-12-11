@@ -128,14 +128,14 @@ print(x)
 #> $dataset
 #> Dataset
 #>   paths:
-#>     spatial: /tmp/RtmpqwxAqW/temp_libpath530240a470f5/wheretowork/extdata/projects/sim_raster/sim_raster_spatial.tif
-#>     attribute: /tmp/RtmpqwxAqW/temp_libpath530240a470f5/wheretowork/extdata/projects/sim_raster/sim_raster_attribute.csv.gz
-#>     boundary: /tmp/RtmpqwxAqW/temp_libpath530240a470f5/wheretowork/extdata/projects/sim_raster/sim_raster_boundary.csv.gz
+#>     spatial: /tmp/RtmpvPWI0I/temp_libpath536458734898/wheretowork/extdata/projects/sim_raster/sim_raster_spatial.tif
+#>     attribute: /tmp/RtmpvPWI0I/temp_libpath536458734898/wheretowork/extdata/projects/sim_raster/sim_raster_attribute.csv.gz
+#>     boundary: /tmp/RtmpvPWI0I/temp_libpath536458734898/wheretowork/extdata/projects/sim_raster/sim_raster_boundary.csv.gz
 #> 
 #> $themes
 #> $themes[[1]]
 #> Theme
-#>   id:        47cc0bf7-709c-42b1-8ebb-4552a54bccdb
+#>   id:        12d8e39e-2180-4764-8025-6cdf027bf00e
 #>   name:      Brown-necked Parrot (Brown-necked)
 #>   feature: 
 #>     Brown-necked Parrot (Brown-necked) habitat [status: TRUE, current: 0.81, goal: 0.62]
@@ -143,7 +143,7 @@ print(x)
 #> 
 #> $themes[[2]]
 #> Theme
-#>   id:        bb783262-b704-414d-8948-f0ed3f286572
+#>   id:        54dfd095-7818-42fb-9970-a8b37657c4e7
 #>   name:      Gough Island Finch
 #>   feature: 
 #>     Gough Island Finch habitat [status: TRUE, current: 0.83, goal: 0.54]
@@ -151,7 +151,7 @@ print(x)
 #> 
 #> $themes[[3]]
 #> Theme
-#>   id:        c9ef03de-527f-43a5-a480-edbab2fd53ae
+#>   id:        56e19b41-647c-4138-bec0-86d9f35cd9e9
 #>   name:      Manus Boobook
 #>   feature: 
 #>     Manus Boobook habitat [status: TRUE, current: 0.79, goal: 0.5]
@@ -159,7 +159,7 @@ print(x)
 #> 
 #> $themes[[4]]
 #> Theme
-#>   id:        c8e0f48a-f1d4-43ba-86e4-d369a82536b3
+#>   id:        17de8e1b-ca91-4ead-8a96-2baf31a15e80
 #>   name:      Flufftails
 #>   feature: 
 #>     Red-chested Flufftail [status: TRUE, current: 0.81, goal: 0.7]
@@ -183,7 +183,7 @@ print(x)
 #> 
 #> $themes[[5]]
 #> Theme
-#>   id:        d6529ee3-33fd-4c9a-b0d8-3a6dffe79678
+#>   id:        2df13bea-416f-4225-9713-8d59dc0f23df
 #>   name:      Todies
 #>   feature: 
 #>     Puerto Rican Tody [status: TRUE, current: 0.79, goal: 0.6]
@@ -195,10 +195,10 @@ print(x)
 #> $weights
 #> $weights[[1]]
 #> Weight
-#>   id:       c4b441ec-d97b-468f-8e13-a022ca2bba25
+#>   id:       bafd7676-6c34-459d-a491-5a28947a99f9
 #>   name:     Population count
 #>   variable: .../sim_raster_spatial.tif#Population_count [total: 174.9 ha]
-#>   pane:  ccd9925c-380b-43d6-b34d-14fd99c1964e-Population_count
+#>   pane:  4c3b650d-ce13-48fc-9d85-46ca5a0bdc5d-Population_count
 #>   current:  0.8
 #>   visible:  TRUE
 #>   invisible:  NA
@@ -210,10 +210,10 @@ print(x)
 #> 
 #> $weights[[2]]
 #> Weight
-#>   id:       cc5344d5-f36c-4681-b47c-9e2e72711b24
+#>   id:       d7e51e86-bd8d-4a36-be9b-5f1d039be11e
 #>   name:     Transportation network
 #>   variable: .../sim_raster_spatial.tif#Transportation_network [total: 140.56 ha]
-#>   pane:  85cb9cff-e8e6-42ff-8c75-f97c4731ba23-Transportation_network
+#>   pane:  3fe5f553-ae11-4223-a14c-8eb19e6eaefb-Transportation_network
 #>   current:  0.82
 #>   visible:  TRUE
 #>   invisible:  NA
@@ -225,10 +225,10 @@ print(x)
 #> 
 #> $weights[[3]]
 #> Weight
-#>   id:       c9dbb05b-ba7a-492d-b84b-be1dc9698343
+#>   id:       032bc6cd-b30e-4ef4-b25d-7474947da657
 #>   name:     Sea level rise
 #>   variable: .../sim_raster_spatial.tif#Sea_level_rise [total: 144.44 ha]
-#>   pane:  77bb96c3-6eba-4b88-a971-d4aeab16d3fa-Sea_level_rise
+#>   pane:  01743406-3e95-424c-ae7f-1d27673e623d-Sea_level_rise
 #>   current:  0.79
 #>   visible:  TRUE
 #>   invisible:  NA
@@ -242,10 +242,10 @@ print(x)
 #> $includes
 #> $includes[[1]]
 #> Include
-#>   id:       84f11bf6-dd1a-477f-9c20-d81c9f8183e4
+#>   id:       3d8312e9-85ce-45d1-9fc3-4aabdcd322e7
 #>   name:     Protected landscapes
 #>   variable: .../sim_raster_spatial.tif#Protected_landscapes [total: 182 ]
-#>   pane:  79395b62-497e-4e43-9331-d44d083fb4eb-Protected_landscapes
+#>   pane:  36d99a3b-1ce8-45fe-a0e2-5b4df8f715ad-Protected_landscapes
 #>   visible:  TRUE
 #>   invisible:  NA
 #>   loaded:  TRUE
@@ -256,10 +256,10 @@ print(x)
 #> 
 #> $includes[[2]]
 #> Include
-#>   id:       fd78d6d4-0a39-448f-a313-75dc9e742c10
+#>   id:       f63c67e9-387d-4c82-9a27-4c29b153181a
 #>   name:     OECM areas
 #>   variable: .../sim_raster_spatial.tif#OECM_areas [total: 157 ]
-#>   pane:  eda5ded5-0d6e-42e6-aae1-ec889af0f897-OECM_areas
+#>   pane:  42e004e1-fbf9-44c0-9f5f-7aadded4aa26-OECM_areas
 #>   visible:  TRUE
 #>   invisible:  NA
 #>   loaded:  TRUE

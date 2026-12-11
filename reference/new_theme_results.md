@@ -71,5 +71,5 @@ thr <- new_theme_results(th, fr)
 # print object
 print(thr)
 #> ThemeResults
-#>   id:      0937b97e-c608-467a-9fee-2694f0431c30
+#>   id:      534a257d-1eab-433e-a4b6-99285700ba9f
 ```

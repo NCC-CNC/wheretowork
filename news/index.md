@@ -1,5 +1,62 @@
 # Changelog
 
+## wheretowork 1.4.0
+
+#### New features
+
+- Planning unit areas and boundary lengths are now calculated correctly
+  for spatial data with coordinate reference systems in units other than
+  meters (e.g., feet), and for geographic (longitude/latitude) data,
+  where areas and lengths are calculated geodesically
+  ([\#475](https://github.com/NCC-CNC/wheretowork/issues/475)).
+- Uploaded files are now limited to 1 GB each (set by
+  `upload_size_limit` in the app configuration), and files that exceed
+  the limit, or are rejected by a reverse proxy, now show a readable
+  “File too large” message
+  ([\#283](https://github.com/NCC-CNC/wheretowork/issues/283)).
+- Area budget solutions are now faster to generate after changing Weight
+  factors or the Weight importance, since the best and worst values for
+  each objective are cached and reused
+  ([\#507](https://github.com/NCC-CNC/wheretowork/issues/507)).
+
+#### Minor changes and bug fixes
+
+- Projects without any Themes now show a clear error message when
+  uploaded, instead of a cryptic error
+  ([\#281](https://github.com/NCC-CNC/wheretowork/issues/281)).
+- Fixed the map freezing when layers were re-ordered while a solution
+  was being added to the map
+  ([\#465](https://github.com/NCC-CNC/wheretowork/issues/465)).
+- Fixed switching the solver to or from Gurobi returning the previous
+  solver’s cached solution
+  ([\#473](https://github.com/NCC-CNC/wheretowork/issues/473)).
+
+#### Documentation
+
+- Corrected the documented effect of Weight factors: only the relative
+  sizes of the factors matter, a single Weight has the same effect
+  whatever its factor, and Weights do not override the Goals
+  ([\#474](https://github.com/NCC-CNC/wheretowork/issues/474)).
+- Explained how cost and area are represented in minimum set solutions
+  with and without Weights, and that Weight values for vector data
+  should be summed over each planning unit
+  ([\#329](https://github.com/NCC-CNC/wheretowork/issues/329)).
+- Explained why some data produce many equally good solutions, with
+  banded or scattered spatial patterns, and how to avoid this
+  ([\#470](https://github.com/NCC-CNC/wheretowork/issues/470)).
+- Documented the file size limit, coordinate reference system
+  recommendations, and that boundary lengths must be in meters.
+- Updated authors and contact details
+  ([\#340](https://github.com/NCC-CNC/wheretowork/issues/340)).
+
+#### Infrastructure changes
+
+- Updated to the development version of prioritizr (9.0.1.3) for
+  supplying best and worst values to the reference point approach
+  ([\#507](https://github.com/NCC-CNC/wheretowork/issues/507)).
+- Refactored duplicate code into helper functions
+  ([\#468](https://github.com/NCC-CNC/wheretowork/issues/468)).
+
 ## wheretowork 1.3.1
 
 #### New features

@@ -75,7 +75,7 @@ x <- new_theme(name = "Intact Alvar", feature = f)
 # print object
 print(x)
 #> Theme
-#>   id:        fb8126c6-4c3e-4f88-bd98-d244089940da
+#>   id:        ce73688b-9e78-483a-b4fa-4d0a7bfc847d
 #>   name:      Intact Alvar
 #>   feature: 
 #>     Intact Alvar map [status: TRUE, current: 0, goal: 0.2]

@@ -61,10 +61,10 @@ x <- simulate_weights(dataset = d, n = 2)
 print(x)
 #> [[1]]
 #> Weight
-#>   id:       e701bdc0-a154-4318-9350-7a202a7ebd1c
+#>   id:       da21e381-9876-4c33-9d12-99831ed0ea20
 #>   name:     Transportation network
 #>   variable: .../sim_raster_spatial.tif#Transportation_network [total: 133.47 ha]
-#>   pane:  ee472820-6458-4939-81fa-0a8d0b8521dc-Transportation_network
+#>   pane:  56294b08-10e6-4514-9a85-3960b6b37310-Transportation_network
 #>   current:  0.38
 #>   visible:  TRUE
 #>   invisible:  NA
@@ -76,10 +76,10 @@ print(x)
 #> 
 #> [[2]]
 #> Weight
-#>   id:       8fcb68e5-6476-458c-8c1b-6fd8d489084c
+#>   id:       b92de71f-b6c7-40eb-b2df-4fa94fe07be0
 #>   name:     Population count
 #>   variable: .../sim_raster_spatial.tif#Population_count [total: 153.48 ha]
-#>   pane:  cd560da1-c469-4b69-acd6-cc933e9aac0b-Population_count
+#>   pane:  e3ad5713-b65f-4fd7-acd1-fc998c43fb7b-Population_count
 #>   current:  0.41
 #>   visible:  TRUE
 #>   invisible:  NA

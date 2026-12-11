@@ -351,7 +351,18 @@ Get attribute names.
 
 ### Method `get_planning_unit_areas()`
 
-Get area values. These are calculated once and then cached.
+Get area values. These are calculated once and then cached. Areas are
+always returned in square meters, regardless of the units of the
+coordinate reference system. For raster data with a geographic
+(longitude/latitude) coordinate reference system, cell areas are
+calculated geodesically (see
+[`terra::cellSize()`](https://rspatial.github.io/terra/reference/cellSize.html)).
+For raster data with a projected coordinate reference system, cell areas
+are calculated from the resolution and converted from the units of the
+coordinate reference system. For vector data, areas are calculated using
+[`sf::st_area()`](https://r-spatial.github.io/sf/reference/geos_measures.html).
+If the coordinate reference system has no defined units, then the
+spatial data are assumed to be in meters.
 
 #### Usage
 
@@ -359,7 +370,7 @@ Get area values. These are calculated once and then cached.
 
 #### Returns
 
-`numeric` vector of values.
+`numeric` vector of values (m^2).
 
 ------------------------------------------------------------------------
 

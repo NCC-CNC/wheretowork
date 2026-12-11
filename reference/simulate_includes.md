@@ -57,10 +57,10 @@ x <- simulate_includes(dataset = d, n = 2)
 print(x)
 #> [[1]]
 #> Include
-#>   id:       55e5df4d-4d05-464b-a254-27e557a73917
+#>   id:       0a77b72c-225f-4fc3-a837-81ba5df02d64
 #>   name:     OECM areas
 #>   variable: .../sim_raster_spatial.tif#OECM_areas [total: 168 ]
-#>   pane:  c45483fd-d065-41a7-88b0-5d26c671af31-OECM_areas
+#>   pane:  359ab27c-fbdb-48e1-b35d-2a43981d0b48-OECM_areas
 #>   visible:  TRUE
 #>   invisible:  NA
 #>   loaded:  TRUE
@@ -71,10 +71,10 @@ print(x)
 #> 
 #> [[2]]
 #> Include
-#>   id:       ae246093-d951-4ba6-8a96-6732ab09fff4
+#>   id:       79c7237a-8272-4497-a246-111e81afbdef
 #>   name:     Special Protection Area
 #>   variable: .../sim_raster_spatial.tif#Special_Protection_Area [total: 156 ]
-#>   pane:  07c1028a-0546-4a8d-8ac7-1d59d3138ecf-Special_Protection_Area
+#>   pane:  d608370f-7c63-4ad2-88e2-7b81669cb2ec-Special_Protection_Area
 #>   visible:  TRUE
 #>   invisible:  NA
 #>   loaded:  TRUE
