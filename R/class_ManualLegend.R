@@ -52,6 +52,7 @@ ManualLegend <- R6::R6Class(
     #' Get a function for mapping values to colors.
     #' @return A `function` object.
     get_color_map = function() {
+      check_app_installed("leaflet")
       leaflet::colorFactor(
         palette = self$colors,
         domain = NULL,

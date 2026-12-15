@@ -761,10 +761,133 @@ test_that("primary problem result is cached", {
   # run tests
   expect_is(r1, "Result")
   expect_is(r2, "Result")
-  ## solution and the primary problem's result
-  expect_equal(n1, 2)
+  ## solution, the primary problem's result, and the best and worst values
+  ## for each of the three objectives
+  expect_equal(n1, 5)
   ## only a new solution is cached, since the primary problem is reused
+  expect_equal(n2, 6)
+})
+
+test_that("best and worst values are cached for each objective (#507)", {
+  skip_on_ci()
+  # helper function to extract best and worst values from the cache,
+  # which are the only cached values with a length of two
+  ref_values <- function(cache) {
+    k <- cache$keys()
+    k <- k[vapply(k, function(i) length(cache$get(i)) == 2, logical(1))]
+    stats::setNames(lapply(k, cache$get), k)
+  }
+  # create object
+  x <- create_weight_test_inputs(c(50, -50))
+  cache <- cachem::cache_mem()
+  r1 <- run_weight_test(x, 0.3, cache, gap_1 = 0)
+  n1 <- length(ref_values(cache))
+  ## changing a weight's importance reuses the best and worst values
+  x$ss$weights[[1]]$set_factor(80)
+  r2 <- run_weight_test(x, 0.3, cache, gap_1 = 0)
+  n2 <- length(ref_values(cache))
+  ## changing a weight's sign changes its objective
+  x$ss$weights[[2]]$set_factor(50)
+  r3 <- run_weight_test(x, 0.3, cache, gap_1 = 0)
+  n3 <- length(ref_values(cache))
+  ## de-selecting a weight does not affect the other objectives
+  x$ss$weights[[1]]$set_status(FALSE)
+  r4 <- run_weight_test(x, 0.3, cache, gap_1 = 0)
+  n4 <- length(ref_values(cache))
+  ## generate the same solution without using the cache
+  fresh_cache <- cachem::cache_mem()
+  r5 <- run_weight_test(x, 0.3, fresh_cache, gap_1 = 0)
+  ## changing the area budget changes the constraints
+  r6 <- run_weight_test(x, 0.2, cache, gap_1 = 0)
+  n6 <- length(ref_values(cache))
+  # run tests
+  ## primary objective and the two weights
+  expect_equal(n1, 3)
   expect_equal(n2, 3)
+  ## second weight with a positive sign
+  expect_equal(n3, 4)
+  expect_equal(n4, 4)
+  ## cached values match those calculated without the cache
+  fresh_values <- ref_values(fresh_cache)
+  expect_true(all(fresh_cache$keys() %in% cache$keys()))
+  expect_equal(ref_values(cache)[names(fresh_values)], fresh_values)
+  expect_equal(r4$values, r5$values)
+  ## primary objective and the second weight with the new area budget
+  expect_equal(n6, 6)
+})
+
+test_that("cached best and worst values are used (#507)", {
+  skip_on_ci()
+  # count the number of times the solver is run
+  ## the counter is stored in an environment, since the tracer is evaluated
+  ## inside the solver function
+  counter <- new.env()
+  counter$n <- 0
+  suppressMessages(trace(
+    "cbc_solve", where = asNamespace("rcbc"), print = FALSE,
+    tracer = bquote(assign("n", .(counter)$n + 1, envir = .(counter)))
+  ))
+  withr::defer(suppressMessages(
+    untrace("cbc_solve", where = asNamespace("rcbc"))
+  ))
+  # create object
+  x <- create_weight_test_inputs(c(50, -50))
+  cache <- cachem::cache_mem()
+  run_weight_test(x, 0.3, cache)
+  ## changing a weight's importance reuses the cached values
+  x$ss$weights[[1]]$set_factor(80)
+  counter$n <- 0
+  run_weight_test(x, 0.3, cache)
+  n_cached <- counter$n
+  ## the same settings without the cache
+  counter$n <- 0
+  run_weight_test(x, 0.3, cachem::cache_mem())
+  n_fresh <- counter$n
+  # run tests
+  ## without the cache, the primary problem is solved and the best and worst
+  ## values are calculated for each of the three objectives
+  expect_equal(n_fresh - n_cached, 7)
+})
+
+test_that("best and worst values are only reused for the same objectives with Gurobi (#507)", {
+  skip_on_ci()
+  skip_if_not_installed("gurobi")
+  # helper function to extract best and worst values from the cache,
+  # which are the only cached values with a length of two
+  ref_values <- function(cache) {
+    k <- cache$keys()
+    k <- k[vapply(k, function(i) length(cache$get(i)) == 2, logical(1))]
+    stats::setNames(lapply(k, cache$get), k)
+  }
+  # create object
+  x <- create_weight_test_inputs(c(50, -50))
+  cache <- cachem::cache_mem()
+  run_weight_test(x, 0.3, cache, try_gurobi = TRUE)
+  n1 <- length(ref_values(cache))
+  ## changing a weight's importance reuses the best and worst values
+  x$ss$weights[[1]]$set_factor(80)
+  run_weight_test(x, 0.3, cache, try_gurobi = TRUE)
+  n2 <- length(ref_values(cache))
+  ## changing a weight's sign recalculates the values for all objectives
+  x$ss$weights[[2]]$set_factor(50)
+  run_weight_test(x, 0.3, cache, try_gurobi = TRUE)
+  n3 <- length(ref_values(cache))
+  ## de-selecting a weight recalculates the values for all objectives
+  x$ss$weights[[1]]$set_status(FALSE)
+  run_weight_test(x, 0.3, cache, try_gurobi = TRUE)
+  n4 <- length(ref_values(cache))
+  ## re-selecting the weight reuses the values from before
+  x$ss$weights[[1]]$set_status(TRUE)
+  run_weight_test(x, 0.3, cache, try_gurobi = TRUE)
+  n5 <- length(ref_values(cache))
+  # run tests
+  ## primary objective and the two weights
+  expect_equal(n1, 3)
+  expect_equal(n2, 3)
+  expect_equal(n3, 6)
+  ## primary objective and the second weight
+  expect_equal(n4, 8)
+  expect_equal(n5, 8)
 })
 
 test_that("spatial clustering is not reused from the cache", {

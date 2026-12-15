@@ -546,6 +546,7 @@ Solution <- R6::R6Class(
     #' Render summary results.
     #' @return [DT::datatable()] object.
     render_summary_results = function() {
+      check_app_installed(c("DT", "htmltools", "htmlwidgets", "shiny"))
       ## generate results
       x <- self$get_summary_results_data()
       ## define JS for button
@@ -599,6 +600,7 @@ Solution <- R6::R6Class(
     #' Render theme results.
     #' @return [DT::datatable()] object.
     render_theme_results = function() {
+      check_app_installed(c("DT", "htmltools", "htmlwidgets", "shiny"))
       ## generate results
       x <- self$get_theme_results_data()
       # replace met column values with icons
@@ -713,6 +715,7 @@ Solution <- R6::R6Class(
     #' Render weight results.
     #' @return [DT::datatable()] object.
     render_weight_results = function() {
+      check_app_installed(c("DT", "htmltools", "htmlwidgets", "shiny"))
       # generate table
       x <- self$get_weight_results_data()
       # wrap text columns
@@ -805,6 +808,7 @@ Solution <- R6::R6Class(
     #' Render include results.
     #' @return [DT::datatable()] object.
     render_include_results = function() {
+      check_app_installed(c("DT", "htmltools", "htmlwidgets", "shiny"))
       # generate table
       x <- self$get_include_results_data()
       # wrap text columns
@@ -884,6 +888,7 @@ Solution <- R6::R6Class(
     #' Render exclude results.
     #' @return [DT::datatable()] object.
     render_exclude_results = function() {
+      check_app_installed(c("DT", "htmltools", "htmlwidgets", "shiny"))
       # generate table
       x <- self$get_exclude_results_data()
       # wrap text columns

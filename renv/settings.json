@@ -7,7 +7,9 @@
   "package.dependency.fields": [
     "Imports",
     "Depends",
-    "LinkingTo"
+    "LinkingTo",
+    "Config/Needs/app",
+    "Config/Needs/gurobi"
   ],
   "ppm.enabled": null,
   "ppm.ignored.urls": [],
