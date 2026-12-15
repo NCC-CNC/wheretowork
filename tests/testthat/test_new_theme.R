@@ -447,6 +447,7 @@ test_that("widget methods (multiple features)", {
 })
 
 test_that("render on map (project on the fly)", {
+  skip_if_not_installed("leaflet")
   # find data file paths
   f1 <- system.file(
     "extdata", "projects", "south_western_ontario", "south_western_ontario_spatial.tif",
