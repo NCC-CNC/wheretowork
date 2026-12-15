@@ -213,19 +213,22 @@ server_generate_new_solution <- quote({
       )
     })
     ## add promises to handle result once asynchronous task finished
-    prom <-
-      (app_data$task) %...>%
-      (function(result) {
-        new_user_result(result)
-        app_data$cache <- result$cache
-      }) %...!%
-      (function(error) {
+    prom <- promises::catch(
+      promises::then(
+        app_data$task,
+        function(result) {
+          new_user_result(result)
+          app_data$cache <- result$cache
+        }
+      ),
+      function(error) {
         new_user_result(NULL)
         if (!is.null(app_data$new_solution_id)) {
           warning(error)
         }
         NULL
-      })
+      }
+    )
 
     ## this needed to implement asynchronous processing,
     ## see https://github.com/rstudio/promises/issues/23

@@ -1,5 +1,6 @@
 context("golem tests")
 
+skip_if_app_not_installed()
 library(golem)
 
 test_that("app ui", {

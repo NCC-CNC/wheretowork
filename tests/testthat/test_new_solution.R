@@ -139,10 +139,12 @@ test_that("initialization", {
   expect_is(x$get_theme_results_data(), "data.frame")
   expect_is(x$get_weight_results_data(), "data.frame")
   expect_is(x$get_include_results_data(), "data.frame")
-  expect_is(x$render_summary_results(), "datatables")
-  expect_is(x$render_theme_results(), "datatables")
-  expect_is(x$render_weight_results(), "datatables")
-  expect_is(x$render_include_results(), "datatables")
+  if (rlang::is_installed(c("DT", "htmltools", "htmlwidgets", "shiny"))) {
+    expect_is(x$render_summary_results(), "datatables")
+    expect_is(x$render_theme_results(), "datatables")
+    expect_is(x$render_weight_results(), "datatables")
+    expect_is(x$render_include_results(), "datatables")
+  }
   expect_identical(x$downloadable, TRUE)
   
   ## summary results tibble (parameter name/values)
@@ -244,9 +246,11 @@ test_that("initialization (no weights, includes or excludes)", {
   expect_is(x$get_theme_results_data(), "data.frame")
   expect_is(x$get_weight_results_data(), "data.frame")
   expect_is(x$get_include_results_data(), "data.frame")
-  expect_is(x$render_theme_results(), "datatables")
-  expect_is(x$render_weight_results(), "datatables")
-  expect_is(x$render_include_results(), "datatables")
+  if (rlang::is_installed(c("DT", "htmltools", "htmlwidgets", "shiny"))) {
+    expect_is(x$render_theme_results(), "datatables")
+    expect_is(x$render_weight_results(), "datatables")
+    expect_is(x$render_include_results(), "datatables")
+  }
   expect_identical(x$downloadable, TRUE)
 })
 

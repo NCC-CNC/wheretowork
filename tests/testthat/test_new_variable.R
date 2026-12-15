@@ -252,6 +252,7 @@ test_that("new_variable_from_metadata (categorical, manual legend)", {
 })
 
 test_that("render (project on the fly)", {
+  skip_if_not_installed("leaflet")
   # find data file paths
   f1 <- system.file(
     "extdata", "projects", "south_western_ontario", "south_western_ontario_spatial.tif",
@@ -283,6 +284,7 @@ test_that("render (project on the fly)", {
 })
 
 test_that("do not render (variable = hidden)", {
+  skip_if_not_installed("leaflet")
   # find data file paths
   f1 <- system.file(
     "extdata", "projects", "south_western_ontario", "south_western_ontario_spatial.tif",

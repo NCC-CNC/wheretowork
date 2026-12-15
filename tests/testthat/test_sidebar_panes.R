@@ -1,5 +1,7 @@
 context("sidebar panes")
 
+skip_if_app_not_installed()
+
 test_that("newSolutionSidebarPane", {
   # create object
   x <-
