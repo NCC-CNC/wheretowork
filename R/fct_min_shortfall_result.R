@@ -21,6 +21,11 @@ NULL
 #'   cannot all be met (ranging between 0 and 1), or as much as is feasible.
 #'   Defaults to 0.99.
 #'
+#' @param threads `integer` number of threads for the Gurobi solver.
+#'  Ignored by the CBC solver. Defaults to 1.
+#'
+#' @inheritParams min_set_result
+#'
 #' @inherit min_set_result return
 #'
 #' @details
@@ -159,7 +164,9 @@ min_shortfall_result <- function(area_budget_proportion,
                                  id = uuid::UUIDgenerate(),
                                  try_gurobi = FALSE,
                                  weight_importance = 0.25,
-                                 min_budget_proportion = 0.99) {
+                                 min_budget_proportion = 0.99,
+                                 threads = 1,
+                                 gurobi_control_2 = list()) {
 
   # validate arguments
   assertthat::assert_that(
@@ -236,7 +243,12 @@ min_shortfall_result <- function(area_budget_proportion,
     assertthat::is.number(min_budget_proportion),
     assertthat::noNA(min_budget_proportion),
     isTRUE(min_budget_proportion >= 0),
-    isTRUE(min_budget_proportion <= 1)
+    isTRUE(min_budget_proportion <= 1),
+    ## threads
+    assertthat::is.count(threads),
+    assertthat::noNA(threads),
+    ## gurobi_control_2
+    is.list(gurobi_control_2)
   )
   if (nrow(weight_settings) > 0) {
     assertthat::assert_that(
@@ -309,9 +321,15 @@ min_shortfall_result <- function(area_budget_proportion,
   ]
   wn_data <- weight_data[wn_idx, , drop = FALSE]
   ## scale values to avoid numerical issues
-  for (i in seq_len(nrow(wn_data))) {
-    wn_data[i, ] <- wn_data[i, ] * (100 / max(abs(wn_data[i, ])))
-  }
+  ## (scale rows via a diagonal matrix, avoids assigning dense rows into the
+  ## sparse matrix, which is slow at national scale)
+  wn_scale <- vapply(
+    seq_len(nrow(wn_data)),
+    function(i) 100 / max(abs(wn_data[i, ])),
+    numeric(1)
+  )
+  wn_data <- Matrix::Diagonal(x = wn_scale) %*% wn_data
+  rownames(wn_data) <- rownames(weight_data)[wn_idx]
   ## negative weights are multiplied by -1 so high values are avoided
   wn_sign <- sign(weight_settings$factor[wn_idx])
   ## share the total weight importance in proportion to the factors
@@ -396,7 +414,8 @@ min_shortfall_result <- function(area_budget_proportion,
     ## if no weights are enabled, then just solve the primary problem
     if (length(wn_idx) == 0) {
       initial_problem <- add_wtw_solver(
-        initial_problem, try_gurobi = try_gurobi, verbose = verbose,
+        initial_problem, try_gurobi = try_gurobi, threads = threads,
+        verbose = verbose,
         gap = gap_1, time_limit = time_limit_1
       )
       initial_raw_solution <-
@@ -413,7 +432,8 @@ min_shortfall_result <- function(area_budget_proportion,
       if (!isTRUE(cache$exists(primary_key))) {
         primary_solution <- prioritizr::solve.ConservationProblem(
           add_wtw_solver(
-            initial_problem, try_gurobi = try_gurobi, verbose = verbose,
+            initial_problem, try_gurobi = try_gurobi, threads = threads,
+            verbose = verbose,
             gap = gap_1, time_limit = time_limit_1
           ),
           run_checks = FALSE
@@ -500,7 +520,8 @@ min_shortfall_result <- function(area_budget_proportion,
           verbose = verbose
         ) %>%
         add_wtw_solver(
-          try_gurobi = try_gurobi, verbose = verbose,
+          try_gurobi = try_gurobi, threads = threads,
+          verbose = verbose,
           gap = gap_1, time_limit = time_limit_1
         )
       ### solve problem
@@ -535,14 +556,13 @@ min_shortfall_result <- function(area_budget_proportion,
   if (boundary_gap >= 1e-5) {
     ### calculate targets based on feature representation in initial solution
     main_targets <- targets
-    main_targets$target <- Matrix::rowSums(
-      matrix(
-        initial_solution,
-        byrow = TRUE,
-        ncol = ncol(rij_data), nrow = nrow(rij_data)
-      ) *
-      rij_data
-    )
+    ### (each non-zero value times its planning unit's solution value, as
+    ### multiplying by a dense matrix of the solution did, but without that
+    ### features x planning units matrix)
+    held <- methods::as(rij_data, "dgCMatrix")
+    held@x <- held@x * rep.int(initial_solution, diff(held@p))
+    main_targets$target <- Matrix::rowSums(held)
+    rm(held)
     ### prepare adjacency matrix for connectivity penalties
     ### note we use connectivity penalties because we want the solution
     ### to be as near as possible to the budget, even if the result has
@@ -580,7 +600,9 @@ min_shortfall_result <- function(area_budget_proportion,
       ) %>%
       prioritizr::add_binary_decisions() %>%
       add_wtw_solver(
-        try_gurobi = try_gurobi, verbose = verbose,
+        try_gurobi = try_gurobi, threads = threads,
+        control = gurobi_control_2,
+        verbose = verbose,
         gap = gap_2, time_limit = time_limit_2,
         start_solution = initial_solution
       )
