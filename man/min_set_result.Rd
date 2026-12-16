@@ -26,7 +26,8 @@ min_set_result(
   verbose = FALSE,
   id = uuid::UUIDgenerate(),
   try_gurobi = FALSE,
-  threads = 1
+  threads = 1,
+  gurobi_control_2 = list()
 )
 }
 \arguments{
@@ -87,6 +88,11 @@ used when generating solutions. Defaults to \code{FALSE}.}
 
 \item{threads}{\code{integer} number of threads for the Gurobi solver.
 Ignored by the CBC solver. Defaults to 1.}
+
+\item{gurobi_control_2}{\code{list} of extra Gurobi parameters for the
+spatial clustering (second) solve only, e.g.
+\code{list(Method = 2, NoRelHeurTime = 3600)}. Ignored by the CBC solver.
+Defaults to an empty list (Gurobi's defaults).}
 }
 \value{
 A \link{Solution} object containing the solution.

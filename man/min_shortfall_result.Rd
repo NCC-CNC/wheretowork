@@ -29,7 +29,8 @@ min_shortfall_result(
   try_gurobi = FALSE,
   weight_importance = 0.25,
   min_budget_proportion = 0.99,
-  threads = 1
+  threads = 1,
+  gurobi_control_2 = list()
 )
 }
 \arguments{
@@ -103,6 +104,11 @@ Defaults to 0.99.}
 
 \item{threads}{\code{integer} number of threads for the Gurobi solver.
 Ignored by the CBC solver. Defaults to 1.}
+
+\item{gurobi_control_2}{\code{list} of extra Gurobi parameters for the
+spatial clustering (second) solve only, e.g.
+\code{list(Method = 2, NoRelHeurTime = 3600)}. Ignored by the CBC solver.
+Defaults to an empty list (Gurobi's defaults).}
 }
 \value{
 A \link{Solution} object containing the solution.
