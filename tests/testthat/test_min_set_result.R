@@ -112,6 +112,7 @@ test_that("no spatial clustering", {
   expect_is(x1, "Result")
   expect_is(x2, "Result")
   expect_equal(x1$values, x2$values)
+  expect_identical(x1$clustered, NA)
 })
 
 test_that("spatial clustering", {
@@ -194,6 +195,7 @@ test_that("spatial clustering", {
   )
   # run tests
   expect_is(x, "Result")
+  expect_true(x$clustered %in% c(TRUE, FALSE))
 })
 
 test_that("no weights", {

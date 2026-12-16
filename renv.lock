@@ -1402,7 +1402,7 @@
       "RemoteHost": "api.github.com",
       "RemoteUsername": "dirkschumacher",
       "RemoteRepo": "rcbc",
-      "RemoteRef": "master",
+      "RemoteRef": "e13c476d4733dd5cfdf30d2c7eddc31455a7067c",
       "RemoteSha": "e13c476d4733dd5cfdf30d2c7eddc31455a7067c",
       "Requirements": [
         "Matrix",

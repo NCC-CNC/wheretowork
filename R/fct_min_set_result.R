@@ -587,12 +587,16 @@ min_set_result <- function(area_data,
     ) {
       main_solution <- initial_solution
     }
+    ### check if spatial clustering changed the solution, since the solver
+    ### returns the initial solution if it could not improve on it, #469
+    clustered <- any((main_solution > 0.5) != (initial_solution > 0.5))
   } else {
     ### if the boundary_gap setting is very low,
     ### then we will just use the initial solution because the
     ### second prioritization is unlikely to be very different from the first
     main_solution <- initial_solution
     main_problem <- initial_problem
+    clustered <- NA
   }
 
   # calculate spatial variables
@@ -620,6 +624,7 @@ min_set_result <- function(area_data,
     weight_settings = weight_settings,
     include_settings = include_settings,
     exclude_settings = exclude_settings,
-    parameters = parameters
+    parameters = parameters,
+    clustered = clustered
   )
 }
