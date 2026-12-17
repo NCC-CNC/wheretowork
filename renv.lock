@@ -1257,15 +1257,9 @@
     },
     "prioritizr": {
       "Package": "prioritizr",
-      "Version": "9.0.1.3",
-      "Source": "GitHub",
-      "Remotes": "dirkschumacher/rcbc, cran/cplexAPI, bioc::lpsymphony",
-      "RemoteType": "github",
-      "RemoteHost": "api.github.com",
-      "RemoteRepo": "prioritizr",
-      "RemoteUsername": "prioritizr",
-      "RemoteRef": "075a96fff4078684033544f8417cd85cad2344e6",
-      "RemoteSha": "075a96fff4078684033544f8417cd85cad2344e6",
+      "Version": "9.0.2",
+      "Source": "Repository",
+      "Repository": "CRAN",
       "Requirements": [
         "BH",
         "Matrix",
@@ -1287,7 +1281,7 @@
         "utils",
         "withr"
       ],
-      "Hash": "a012a77747d5565c9b45a16944d32d63"
+      "Hash": "a4de3bdef81dc116d87485e8dda66d34"
     },
     "processx": {
       "Package": "processx",
