@@ -53,7 +53,7 @@ code:
 
 ``` r
 if (!require(remotes)) install.packages("remotes")
-remotes::install_github("NCC-CNC/wheretowork")
+remotes::install_github("NCC-CNC/wheretowork", dependencies = TRUE)
 ```
 
 You can then use the following R code to start the application and open
