@@ -85,11 +85,41 @@ error_log <- function(x) {
 #'
 #' @noRd
 show_error_alert <- function(text, html = FALSE) {
+  show_alert(title = "Oops", text = text, type = "error", html = html)
+}
+
+#' Show warning alert
+#'
+#' Display a warning alert (modal) using a consistent style.
+#'
+#' @param title `character` title.
+#'
+#' @inheritParams show_error_alert
+#'
+#' @inherit show_error_alert return
+#'
+#' @noRd
+show_warning_alert <- function(title, text, html = FALSE) {
+  show_alert(title = title, text = text, type = "warning", html = html)
+}
+
+#' Show alert
+#'
+#' Display an alert (modal) using a consistent style.
+#'
+#' @param type `character` type of alert (e.g., `"error"` or `"warning"`).
+#'
+#' @inheritParams show_warning_alert
+#'
+#' @inherit show_error_alert return
+#'
+#' @noRd
+show_alert <- function(title, text, type, html = FALSE) {
   shinyalert::shinyalert(
-    title = "Oops",
+    title = title,
     text = text,
     size = "s",
-    type = "error",
+    type = type,
     html = html,
     closeOnEsc = TRUE,
     closeOnClickOutside = TRUE,
@@ -101,6 +131,41 @@ show_error_alert <- function(text, html = FALSE) {
     animation = TRUE
   )
   invisible(TRUE)
+}
+
+#' Spatial clustering warning message
+#'
+#' Create the message shown when spatial clustering could not improve a
+#' solution (#469).
+#'
+#' @param area_budget `logical` was an area budget used?
+#'
+#' @param gurobi `logical` was the Gurobi solver used?
+#'
+#' @return `character` message.
+#'
+#' @noRd
+clustering_warning_message <- function(area_budget, gurobi) {
+  msg <- paste(
+    "Spatial clustering could not improve this solution,",
+    "so it is shown without clustering."
+  )
+  if (area_budget) {
+    msg <- paste(
+      msg,
+      "It may use less than the full area budget, because part of the budget",
+      "is set aside for clustering. To use the full budget, try turning off",
+      "spatial clustering."
+    )
+  }
+  if (!gurobi) {
+    msg <- paste(
+      msg,
+      "If the Gurobi solver is available, it may be able to cluster",
+      "this solution."
+    )
+  }
+  msg
 }
 
 #' Show project import error

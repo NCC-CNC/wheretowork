@@ -572,12 +572,31 @@ min_set_result <- function(area_data,
     ### generate solution
     main_solution <-
       c(prioritizr::solve.ConservationProblem(main_problem, run_checks = FALSE))
+    ### if the solver reached its time limit without finding a valid solution,
+    ### then it can return values that do not meet the constraints,
+    ### so fall back to the initial solution (which always meets them), #469
+    if (
+      !solution_meets_constraints(
+        main_solution,
+        rbind(theme_data, cost),
+        c(targets$target, max_cost),
+        c(targets$sense, "<=")
+      ) ||
+      any(main_solution[locked_in] < 0.5) ||
+      any(main_solution[locked_out] > 0.5)
+    ) {
+      main_solution <- initial_solution
+    }
+    ### check if spatial clustering changed the solution, since the solver
+    ### returns the initial solution if it could not improve on it, #469
+    clustered <- any((main_solution > 0.5) != (initial_solution > 0.5))
   } else {
     ### if the boundary_gap setting is very low,
     ### then we will just use the initial solution because the
     ### second prioritization is unlikely to be very different from the first
     main_solution <- initial_solution
     main_problem <- initial_problem
+    clustered <- NA
   }
 
   # calculate spatial variables
@@ -605,6 +624,7 @@ min_set_result <- function(area_data,
     weight_settings = weight_settings,
     include_settings = include_settings,
     exclude_settings = exclude_settings,
-    parameters = parameters
+    parameters = parameters,
+    clustered = clustered
   )
 }
