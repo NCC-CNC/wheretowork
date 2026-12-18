@@ -9,7 +9,7 @@ used to generate a Solution object."></head><body>
 
     <a class="navbar-brand me-2" href="../index.html">wheretowork</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.4.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.5.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -62,7 +62,8 @@ used to generate a <a href="Solution.html">Solution</a> object.</p>
 <span>  <span class="va">include_settings</span>,</span>
 <span>  <span class="va">exclude_settings</span>,</span>
 <span>  <span class="va">parameters</span>,</span>
-<span>  id <span class="op">=</span> <span class="fu">uuid</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/uuid/man/UUIDgenerate.html" class="external-link">UUIDgenerate</a></span><span class="op">(</span><span class="op">)</span></span>
+<span>  id <span class="op">=</span> <span class="fu">uuid</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/uuid/man/UUIDgenerate.html" class="external-link">UUIDgenerate</a></span><span class="op">(</span><span class="op">)</span>,</span>
+<span>  clustered <span class="op">=</span> <span class="cn">NA</span></span>
 <span><span class="op">)</span></span></code></pre></div>
     </div>
 
@@ -125,6 +126,14 @@ exclude that is covered by the result.</p></dd>
 
 <dt id="arg-id">id<a class="anchor" aria-label="anchor" href="#arg-id"></a></dt>
 <dd><p><code>character</code> identifier value.</p></dd>
+
+
+<dt id="arg-clustered">clustered<a class="anchor" aria-label="anchor" href="#arg-clustered"></a></dt>
+<dd><p><code>logical</code> value indicating if spatial clustering changed
+the solution. <code>FALSE</code> means that the solver could not improve on the
+initial solution (generated without spatial clustering), so the initial
+solution was used. Defaults to <code>NA</code>, meaning that spatial clustering was
+not performed.</p></dd>
 
 </dl></div>
     <div class="section level2">

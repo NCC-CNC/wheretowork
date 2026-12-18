@@ -133,10 +133,10 @@ f <- new_feature(name = "Intact Alvar", variable = v)
 # print object
 print(f)
 #> Feature
-#>   id:       c386abe2-ad24-4f3d-8117-36248668968a
+#>   id:       ef22362b-dffb-4058-a92c-723826782f06
 #>   name:     Intact Alvar
 #>   variable: .../sim_raster_spatial.tif#Brown_necked_Parrot_Brown_necked_ [total: 483 ]
-#>   pane:  297abacd-5ebc-4790-b2e0-007826a2285f-Brown_necked_Parrot_Brown_necked_
+#>   pane:  1528324b-c337-4739-8d6b-44f4e1fb28ea-Brown_necked_Parrot_Brown_necked_
 #>   visible:  TRUE
 #>   invisible:  NA
 #>   loaded:  TRUE

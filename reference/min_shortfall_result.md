@@ -32,7 +32,9 @@ min_shortfall_result(
   id = uuid::UUIDgenerate(),
   try_gurobi = FALSE,
   weight_importance = 0.25,
-  min_budget_proportion = 0.99
+  min_budget_proportion = 0.99,
+  threads = 1,
+  gurobi_control_2 = list()
 )
 ```
 
@@ -155,6 +157,17 @@ min_shortfall_result(
   `numeric` minimum proportion of the area budget that the solution must
   use when weights are enabled and the goals cannot all be met (ranging
   between 0 and 1), or as much as is feasible. Defaults to 0.99.
+
+- threads:
+
+  `integer` number of threads for the Gurobi solver. Ignored by the CBC
+  solver. Defaults to 1.
+
+- gurobi_control_2:
+
+  `list` of extra Gurobi parameters for the spatial clustering (second)
+  solve only, e.g. `list(Method = 2, NoRelHeurTime = 3600)`. Ignored by
+  the CBC solver. Defaults to an empty list (Gurobi's defaults).
 
 ## Value
 

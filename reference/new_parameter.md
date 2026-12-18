@@ -101,7 +101,7 @@ p <- new_parameter(name = "Spatial clustering")
 # print object
 print(p)
 #> Parameter
-#>   id:       2c07afe3-7f48-40ac-ae46-348dbcb9f0a5
+#>   id:       db18dd95-29c1-4d93-bbd3-447220a2e50a
 #>   name:     Spatial clustering
 #>   status:   TRUE
 #>   value:   0 

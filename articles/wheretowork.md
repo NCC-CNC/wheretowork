@@ -421,6 +421,27 @@ solution is generated with constraints for the maximum budget and to
 ensure that the solution does not perform worse than the initial
 solution when considering its ability to meet the goals for the themes.
 
+Sometimes the solver cannot improve on the initial solution, especially
+for large projects when using the default CBC solver. If this happens,
+the initial solution is shown without spatial clustering, and a
+“Solution not clustered” warning is displayed. When using an area
+budget, this solution may use less than the full budget, because part of
+the budget is set aside for spatial clustering. If you see this warning,
+you can:
+
+- Use the Gurobi solver, if it is available. It is much more likely to
+  find a clustered solution for large projects.
+- Turn off spatial clustering. When using an area budget, this makes the
+  full budget available for meeting the goals.
+- Generate the solution with a script instead, using
+  [wtw-solve](https://github.com/NCC-CNC/wtw-solve). It uses the same
+  methods as *Where to Work*, but lets you choose the optimality gap and
+  time limit for spatial clustering. A smaller gap (e.g.,
+  `--gap_2=0.05`) makes a clustered solution more likely, but can take
+  longer. It requires a Gurobi license, and input data prepared in the
+  sparse format with
+  [wtw-data-prep2](https://github.com/NCC-CNC/wtw-data-prep2).
+
 ### Solutions results toolbar
 
 #### Summary

@@ -124,10 +124,10 @@ w <- new_weight(name = "NDVI", variable = v)
 # print object
 print(w)
 #> Weight
-#>   id:       771c470c-4ad6-40f6-97a3-27c05a770dcc
+#>   id:       1f08bb4d-c802-4148-8ee5-9be3615bf440
 #>   name:     NDVI
 #>   variable: .../sim_raster_spatial.tif#Brown_necked_Parrot_Brown_necked_ [total: 483 ]
-#>   pane:  50bc75ff-78f2-4c02-bf12-ed222a3b103b-Brown_necked_Parrot_Brown_necked_
+#>   pane:  b719d68e-3401-40e5-be14-3207525d2182-Brown_necked_Parrot_Brown_necked_
 #>   current:  0
 #>   visible:  TRUE
 #>   invisible:  NA

@@ -25,13 +25,13 @@ Source:
 
 Hanson JO, Schuster R, Bennett J, Vincent J, Wismer D, Edwards M,
 Astbury S (2026). *wheretowork: Interactive Systematic Conservation
-Planning Application*. R package version 1.4.0,
+Planning Application*. R package version 1.5.0,
 <https://ncc-cnc.github.io/wheretowork>.
 
     @Manual{,
       title = {wheretowork: Interactive Systematic Conservation Planning Application},
       author = {Jeffrey O Hanson and Richard Schuster and Joseph Bennett and Jaimie Vincent and Dan Wismer and Marc Edwards and Shaun Astbury},
       year = {2026},
-      note = {R package version 1.4.0},
+      note = {R package version 1.5.0},
       url = {https://ncc-cnc.github.io/wheretowork},
     }

@@ -22,7 +22,8 @@ new_result(
   include_settings,
   exclude_settings,
   parameters,
-  id = uuid::UUIDgenerate()
+  id = uuid::UUIDgenerate(),
+  clustered = NA
 )
 ```
 
@@ -86,6 +87,14 @@ new_result(
 - id:
 
   `character` identifier value.
+
+- clustered:
+
+  `logical` value indicating if spatial clustering changed the solution.
+  `FALSE` means that the solver could not improve on the initial
+  solution (generated without spatial clustering), so the initial
+  solution was used. Defaults to `NA`, meaning that spatial clustering
+  was not performed.
 
 ## Value
 

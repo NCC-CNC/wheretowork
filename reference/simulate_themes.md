@@ -79,7 +79,7 @@ x <- simulate_themes(data = d, n_single_themes = 3, n_multi_themes = 2)
 print(x)
 #> [[1]]
 #> Theme
-#>   id:        a4493e8d-43bf-4bbb-a454-b48462aa1ced
+#>   id:        4dd05980-e652-4efb-b328-96654b95738c
 #>   name:      Drab Seedeater
 #>   feature: 
 #>     Drab Seedeater habitat [status: TRUE, current: 0.3, goal: 0.83]
@@ -87,7 +87,7 @@ print(x)
 #> 
 #> [[2]]
 #> Theme
-#>   id:        70d7daa6-f36f-45e5-b3b3-18826837f7aa
+#>   id:        e5dcf6d1-1eaa-4048-b6ab-420f04efeba7
 #>   name:      Melodious Warbler
 #>   feature: 
 #>     Melodious Warbler habitat [status: TRUE, current: 0.35, goal: 0.69]
@@ -95,7 +95,7 @@ print(x)
 #> 
 #> [[3]]
 #> Theme
-#>   id:        faa2198a-8d81-45b1-82f6-95c32a8b2964
+#>   id:        ff7dbeed-94bd-4daa-9457-ba91e269d703
 #>   name:      Eurasian Blue Tit
 #>   feature: 
 #>     Eurasian Blue Tit habitat [status: TRUE, current: 0.55, goal: 0.81]
@@ -103,7 +103,7 @@ print(x)
 #> 
 #> [[4]]
 #> Theme
-#>   id:        2e69c0e2-ccd8-4195-a433-0458b13d5f48
+#>   id:        76e6eea6-a446-4eb5-ab26-cc3eaf268d8f
 #>   name:      Leafbirds
 #>   feature: 
 #>     Blue-winged Leafbird (Javan) [status: TRUE, current: 0.3, goal: 0.58]
@@ -121,7 +121,7 @@ print(x)
 #> 
 #> [[5]]
 #> Theme
-#>   id:        6599f2d7-0080-4ef8-a983-10e9358b6cba
+#>   id:        34c97324-420d-411d-8fe1-c2f139883d8b
 #>   name:      Ground Babblers and Allies
 #>   feature: 
 #>     Horsfield's Babbler (Hartert's) [status: TRUE, current: 0.41, goal: 0.69]

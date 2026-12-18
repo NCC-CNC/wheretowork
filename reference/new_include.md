@@ -126,10 +126,10 @@ w <- new_include(name = "Protected areas", variable = v)
 # print object
 print(w)
 #> Include
-#>   id:       cca63649-8eb5-4084-a26f-2a35b43b4ea7
+#>   id:       dd3f9f85-0901-42e0-9756-5e601568a6ba
 #>   name:     Protected areas
 #>   variable: .../sim_raster_spatial.tif#Brown_necked_Parrot_Brown_necked_ [total: 483 ]
-#>   pane:  5694f5f3-9469-402f-b5b8-3f6e04080686-Brown_necked_Parrot_Brown_necked_
+#>   pane:  69d28a2f-dd5f-41ac-863a-7e2fd03cbf88-Brown_necked_Parrot_Brown_necked_
 #>   visible:  TRUE
 #>   invisible:  NA
 #>   loaded:  TRUE

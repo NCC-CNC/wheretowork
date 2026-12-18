@@ -68,6 +68,10 @@ Definition for the Result class.
   [Parameter](https://ncc-cnc.github.io/wheretowork/reference/Parameter.md)
   objects.
 
+- `clustered`:
+
+  `logical` value.
+
 ## Methods
 
 ### Public methods
@@ -101,7 +105,8 @@ Create a new Result object.
       weight_settings,
       include_settings,
       exclude_settings,
-      parameters
+      parameters,
+      clustered = NA
     )
 
 #### Arguments
@@ -159,6 +164,10 @@ Create a new Result object.
   `list` of
   [Parameter](https://ncc-cnc.github.io/wheretowork/reference/Parameter.md)
   objects.
+
+- `clustered`:
+
+  `logical` value.
 
 #### Returns
 

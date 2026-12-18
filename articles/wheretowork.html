@@ -21,7 +21,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">wheretowork</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.4.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.5.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -520,6 +520,25 @@ neighboring planing units. Critically, the second solution is generated
 with constraints for the maximum budget and to ensure that the solution
 does not perform worse than the initial solution when considering its
 ability to meet the goals for the themes.</p>
+<p>Sometimes the solver cannot improve on the initial solution,
+especially for large projects when using the default CBC solver. If this
+happens, the initial solution is shown without spatial clustering, and a
+“Solution not clustered” warning is displayed. When using an area
+budget, this solution may use less than the full budget, because part of
+the budget is set aside for spatial clustering. If you see this warning,
+you can:</p>
+<ul>
+<li>Use the Gurobi solver, if it is available. It is much more likely to
+find a clustered solution for large projects.</li>
+<li>Turn off spatial clustering. When using an area budget, this makes
+the full budget available for meeting the goals.</li>
+<li>Generate the solution with a script instead, using <a href="https://github.com/NCC-CNC/wtw-solve" class="external-link">wtw-solve</a>. It uses the
+same methods as <em>Where to Work</em>, but lets you choose the
+optimality gap and time limit for spatial clustering. A smaller gap
+(e.g., <code>--gap_2=0.05</code>) makes a clustered solution more
+likely, but can take longer. It requires a Gurobi license, and input
+data prepared in the sparse format with <a href="https://github.com/NCC-CNC/wtw-data-prep2" class="external-link">wtw-data-prep2</a>.</li>
+</ul>
 </div>
 </div>
 </div>

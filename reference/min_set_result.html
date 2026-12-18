@@ -9,7 +9,7 @@ using the minimum set formulation of the reserve selection problem."></head><bod
 
     <a class="navbar-brand me-2" href="../index.html">wheretowork</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.4.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.5.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -70,7 +70,9 @@ using the minimum set formulation of the reserve selection problem.</p>
 <span>  time_limit_2 <span class="op">=</span> <span class="va">.Machine</span><span class="op">$</span><span class="va">integer.max</span>,</span>
 <span>  verbose <span class="op">=</span> <span class="cn">FALSE</span>,</span>
 <span>  id <span class="op">=</span> <span class="fu">uuid</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/uuid/man/UUIDgenerate.html" class="external-link">UUIDgenerate</a></span><span class="op">(</span><span class="op">)</span>,</span>
-<span>  try_gurobi <span class="op">=</span> <span class="cn">FALSE</span></span>
+<span>  try_gurobi <span class="op">=</span> <span class="cn">FALSE</span>,</span>
+<span>  threads <span class="op">=</span> <span class="fl">1</span>,</span>
+<span>  gurobi_control_2 <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span><span class="op">)</span></span>
 <span><span class="op">)</span></span></code></pre></div>
     </div>
 
@@ -173,6 +175,18 @@ displayed when generating solutions. Defaults to <code>FALSE</code>.</p></dd>
 <dt id="arg-try-gurobi">try_gurobi<a class="anchor" aria-label="anchor" href="#arg-try-gurobi"></a></dt>
 <dd><p><code>logical</code> value indicating if the Gurobi solver should be
 used when generating solutions. Defaults to <code>FALSE</code>.</p></dd>
+
+
+<dt id="arg-threads">threads<a class="anchor" aria-label="anchor" href="#arg-threads"></a></dt>
+<dd><p><code>integer</code> number of threads for the Gurobi solver.
+Ignored by the CBC solver. Defaults to 1.</p></dd>
+
+
+<dt id="arg-gurobi-control-">gurobi_control_2<a class="anchor" aria-label="anchor" href="#arg-gurobi-control-"></a></dt>
+<dd><p><code>list</code> of extra Gurobi parameters for the
+spatial clustering (second) solve only, e.g.
+<code>list(Method = 2, NoRelHeurTime = 3600)</code>. Ignored by the CBC solver.
+Defaults to an empty list (Gurobi's defaults).</p></dd>
 
 </dl></div>
     <div class="section level2">

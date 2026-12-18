@@ -7,7 +7,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">wheretowork</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.4.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.5.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -39,6 +39,30 @@
       <small>Source: <a href="https://github.com/NCC-CNC/wheretowork/blob/master/NEWS.md" class="external-link"><code>NEWS.md</code></a></small>
     </div>
 
+    <div class="section level2">
+<h2 class="pkg-version" data-toc-text="1.5.0" id="wheretowork-150">wheretowork 1.5.0<a class="anchor" aria-label="anchor" href="#wheretowork-150"></a></h2>
+<div class="section level4">
+<h4 id="new-features-1-5-0">New features<a class="anchor" aria-label="anchor" href="#new-features-1-5-0"></a></h4>
+<ul><li>A “Solution not clustered” warning is now shown when spatial clustering could not improve on the initial solution, with suggestions for what to try instead. This mostly affects large projects solved with CBC (<a href="https://github.com/NCC-CNC/wheretowork/issues/469" class="external-link">#469</a>).</li>
+</ul></div>
+<div class="section level4">
+<h4 id="minor-changes-and-bug-fixes-1-5-0">Minor changes and bug fixes<a class="anchor" aria-label="anchor" href="#minor-changes-and-bug-fixes-1-5-0"></a></h4>
+<ul><li>Fixed solutions with spatial clustering selecting far less area than expected when CBC reached its time limit. CBC now starts from the initial solution, which was previously ignored, and the initial solution is used if the clustered solution does not meet the Goals, area budget or other constraints (<a href="https://github.com/NCC-CNC/wheretowork/issues/469" class="external-link">#469</a>).</li>
+<li>Reduced the memory use and time needed to prepare data when generating solutions for very large (e.g., national-scale) datasets.</li>
+<li>Added <code>threads</code> and <code>gurobi_control_2</code> parameters to <code><a href="../reference/min_set_result.html">min_set_result()</a></code> and <code><a href="../reference/min_shortfall_result.html">min_shortfall_result()</a></code>, for setting the number of Gurobi threads and extra Gurobi parameters for spatial clustering in scripted workflows. The application still uses the defaults.</li>
+<li>Fixed an error (“The linear constraint cannot be meet <code>threshold</code>”) when generating area budget solutions with Weights enabled and a Theme with a 100% Goal, if the area budget was large enough to meet all of the Goals (<a href="https://github.com/NCC-CNC/wheretowork/issues/521" class="external-link">#521</a>).</li>
+</ul></div>
+<div class="section level4">
+<h4 id="documentation-1-5-0">Documentation<a class="anchor" aria-label="anchor" href="#documentation-1-5-0"></a></h4>
+<ul><li>Explained why spatial clustering sometimes cannot improve a solution, and what to do about it (<a href="https://github.com/NCC-CNC/wheretowork/issues/469" class="external-link">#469</a>).</li>
+</ul></div>
+<div class="section level4">
+<h4 id="infrastructure-changes-1-5-0">Infrastructure changes<a class="anchor" aria-label="anchor" href="#infrastructure-changes-1-5-0"></a></h4>
+<ul><li>Packages only needed for the application (e.g., shiny, leaflet) are now suggested rather than imported, so <code>wheretowork</code> can be installed for scripted workflows without them. <code><a href="../reference/run_app.html">run_app()</a></code> checks that they are installed, and offers to install any that are missing in interactive sessions (<a href="https://github.com/NCC-CNC/wheretowork/issues/512" class="external-link">#512</a>).</li>
+<li>Updated to prioritizr 9.0.2 from CRAN, replacing the development version from GitHub (<a href="https://github.com/NCC-CNC/wheretowork/issues/514" class="external-link">#514</a>).</li>
+<li>Updated to rcbc 0.1.0.9003, for the CBC starting solution fix (<a href="https://github.com/NCC-CNC/wheretowork/issues/469" class="external-link">#469</a>).</li>
+</ul></div>
+</div>
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="1.4.0" id="wheretowork-140">wheretowork 1.4.0<a class="anchor" aria-label="anchor" href="#wheretowork-140"></a></h2>
 <div class="section level4">

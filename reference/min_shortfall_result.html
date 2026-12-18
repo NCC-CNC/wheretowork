@@ -9,7 +9,7 @@ using the minimum shortfall formulation of the reserve selection problem."></hea
 
     <a class="navbar-brand me-2" href="../index.html">wheretowork</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.4.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.5.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -73,7 +73,9 @@ using the minimum shortfall formulation of the reserve selection problem.</p>
 <span>  id <span class="op">=</span> <span class="fu">uuid</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/uuid/man/UUIDgenerate.html" class="external-link">UUIDgenerate</a></span><span class="op">(</span><span class="op">)</span>,</span>
 <span>  try_gurobi <span class="op">=</span> <span class="cn">FALSE</span>,</span>
 <span>  weight_importance <span class="op">=</span> <span class="fl">0.25</span>,</span>
-<span>  min_budget_proportion <span class="op">=</span> <span class="fl">0.99</span></span>
+<span>  min_budget_proportion <span class="op">=</span> <span class="fl">0.99</span>,</span>
+<span>  threads <span class="op">=</span> <span class="fl">1</span>,</span>
+<span>  gurobi_control_2 <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span><span class="op">)</span></span>
 <span><span class="op">)</span></span></code></pre></div>
     </div>
 
@@ -195,6 +197,18 @@ Must be greater than 0 and no more than 1. Defaults to 0.25.</p></dd>
 budget that the solution must use when weights are enabled and the goals
 cannot all be met (ranging between 0 and 1), or as much as is feasible.
 Defaults to 0.99.</p></dd>
+
+
+<dt id="arg-threads">threads<a class="anchor" aria-label="anchor" href="#arg-threads"></a></dt>
+<dd><p><code>integer</code> number of threads for the Gurobi solver.
+Ignored by the CBC solver. Defaults to 1.</p></dd>
+
+
+<dt id="arg-gurobi-control-">gurobi_control_2<a class="anchor" aria-label="anchor" href="#arg-gurobi-control-"></a></dt>
+<dd><p><code>list</code> of extra Gurobi parameters for the
+spatial clustering (second) solve only, e.g.
+<code>list(Method = 2, NoRelHeurTime = 3600)</code>. Ignored by the CBC solver.
+Defaults to an empty list (Gurobi's defaults).</p></dd>
 
 </dl></div>
     <div class="section level2">

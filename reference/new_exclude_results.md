@@ -65,7 +65,7 @@ exclr <- new_exclude_results(excl, 80)
 # print object
 print(exclr)
 #> ExcludeResults
-#>   id:      84e12edc-1a3d-49c5-8b2d-6e775b087683
+#>   id:      1d50b0c3-06c8-4f30-a13a-9c89bdadfa39
 #>   status: FALSE
 #>   held: 80
 #>   exclude: Highways [status: FALSE]
