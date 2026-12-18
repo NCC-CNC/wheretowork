@@ -1,3 +1,38 @@
+# wheretowork 1.5.0
+
+### New features
+- A "Solution not clustered" warning is now shown when spatial clustering could
+not improve on the initial solution, with suggestions for what to try instead.
+This mostly affects large projects solved with CBC (#469).
+
+### Minor changes and bug fixes
+- Fixed solutions with spatial clustering selecting far less area than expected
+when CBC reached its time limit. CBC now starts from the initial solution,
+which was previously ignored, and the initial solution is used if the clustered
+solution does not meet the Goals, area budget or other constraints (#469).
+- Reduced the memory use and time needed to prepare data when generating
+solutions for very large (e.g., national-scale) datasets.
+- Added `threads` and `gurobi_control_2` parameters to `min_set_result()` and
+`min_shortfall_result()`, for setting the number of Gurobi threads and extra
+Gurobi parameters for spatial clustering in scripted workflows. The application
+still uses the defaults.
+- Fixed an error ("The linear constraint cannot be meet `threshold`") when
+generating area budget solutions with Weights enabled and a Theme with a 100%
+Goal, if the area budget was large enough to meet all of the Goals (#521).
+
+### Documentation
+- Explained why spatial clustering sometimes cannot improve a solution, and what
+to do about it (#469).
+
+### Infrastructure changes
+- Packages only needed for the application (e.g., shiny, leaflet) are now
+suggested rather than imported, so `wheretowork` can be installed for scripted
+workflows without them. `run_app()` checks that they are installed, and offers
+to install any that are missing in interactive sessions (#512).
+- Updated to prioritizr 9.0.2 from CRAN, replacing the development version from
+GitHub (#514).
+- Updated to rcbc 0.1.0.9003, for the CBC starting solution fix (#469).
+
 # wheretowork 1.4.0
 
 ### New features

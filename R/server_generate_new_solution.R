@@ -209,23 +209,28 @@ server_generate_new_solution <- quote({
         name = curr_name,
         color = curr_color,
         result = r,
-        cache = curr_cache
+        cache = curr_cache,
+        area_budget = curr_type,
+        gurobi = try_gurobi
       )
     })
     ## add promises to handle result once asynchronous task finished
-    prom <-
-      (app_data$task) %...>%
-      (function(result) {
-        new_user_result(result)
-        app_data$cache <- result$cache
-      }) %...!%
-      (function(error) {
+    prom <- promises::catch(
+      promises::then(
+        app_data$task,
+        function(result) {
+          new_user_result(result)
+          app_data$cache <- result$cache
+        }
+      ),
+      function(error) {
         new_user_result(NULL)
         if (!is.null(app_data$new_solution_id)) {
           warning(error)
         }
         NULL
-      })
+      }
+    )
 
     ## this needed to implement asynchronous processing,
     ## see https://github.com/rstudio/promises/issues/23
@@ -310,6 +315,15 @@ server_generate_new_solution <- quote({
         labels = c("not selected", "selected")
       )
     )
+    ## if spatial clustering could not improve the solution,
+    ## then prepare a warning to show once the solution has been added, #469
+    clustering_msg <- NULL
+    if (isFALSE(r$result$clustered)) {
+      clustering_msg <- clustering_warning_message(
+        area_budget = isTRUE(r$area_budget),
+        gurobi = isTRUE(r$gurobi)
+      )
+    }
     rm(r)
 
     ## make leaflet proxy
@@ -395,5 +409,12 @@ server_generate_new_solution <- quote({
     enable_html_element("newSolutionPane_settings_color")
     enable_html_element("newSolutionPane_settings_gurobi")
     disable_html_element("newSolutionPane_settings_start_button")
+
+    ## warn user if spatial clustering could not improve the solution
+    if (!is.null(clustering_msg)) {
+      show_warning_alert(
+        title = "Solution not clustered", text = clustering_msg
+      )
+    }
   })
 })

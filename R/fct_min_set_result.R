@@ -61,6 +61,14 @@ NULL
 #' @param try_gurobi `logical` value indicating if the Gurobi solver should be
 #'  used when generating solutions. Defaults to `FALSE`.
 #'
+#' @param threads `integer` number of threads for the Gurobi solver.
+#'  Ignored by the CBC solver. Defaults to 1.
+#'
+#' @param gurobi_control_2 `list` of extra Gurobi parameters for the
+#'  spatial clustering (second) solve only, e.g.
+#'  `list(Method = 2, NoRelHeurTime = 3600)`. Ignored by the CBC solver.
+#'  Defaults to an empty list (Gurobi's defaults).
+#'
 #' @return A [Solution] object containing the solution.
 #'
 #' @examples
@@ -176,7 +184,9 @@ min_set_result <- function(area_data,
                            time_limit_2 = .Machine$integer.max,
                            verbose = FALSE,
                            id = uuid::UUIDgenerate(),
-                           try_gurobi = FALSE) {
+                           try_gurobi = FALSE,
+                           threads = 1,
+                           gurobi_control_2 = list()) {
   
   # validate arguments
   assertthat::assert_that(
@@ -237,7 +247,12 @@ min_set_result <- function(area_data,
     ## cache
     inherits(cache, "cachem"),
     ## try_gurobi
-    assertthat::is.flag(try_gurobi)
+    assertthat::is.flag(try_gurobi),
+    ## threads
+    assertthat::is.count(threads),
+    assertthat::noNA(threads),
+    ## gurobi_control_2
+    is.list(gurobi_control_2)
   )
   
   if (inherits(boundary_data, c("dsCMatrix", "dgCMatrix"))) {
@@ -313,9 +328,16 @@ min_set_result <- function(area_data,
   }
   
   # verify that problem if feasible with locked out planning units
-  if (!all(Matrix::rowSums(theme_data[,!locked_out]) >= targets$target)) {
+  ## subtract the locked out amounts, rather than subsetting theme_data,
+  ## to avoid copying theme_data
+  available <- Matrix::rowSums(theme_data)
+  if (any(locked_out)) {
+    available <- available -
+      as.numeric(theme_data %*% as.numeric(locked_out))
+  }
+  if (!all(available >= targets$target)) {
     # get features that make solution impossible to meet
-    fidx <- which(Matrix::rowSums(theme_data[,!locked_out]) < targets$target)
+    fidx <- which(available < targets$target)
     theme_names <- theme_settings[fidx, ]$name
     theme_names <- paste(paste0('"', theme_names, '"'), collapse = ", ")
     
@@ -328,37 +350,27 @@ min_set_result <- function(area_data,
   if (nrow(weight_data) > 0) {
     ## if weights present, then use data and settings
     ### normalize cost values
+    ### accumulate dense rows (avoids assigning dense rows into the sparse
+    ### matrix, which is slow at national scale)
     wn_idx <- which(weight_settings$status > 0)
-    wn <- weight_data[wn_idx, , drop = FALSE]
-    for (i in seq_len(nrow(wn))) {
+    cost <- numeric(ncol(weight_data))
+    for (i in wn_idx) {
       #### z-score weight data
-      wn[i, ] <- zscale(wn[i, ])
+      x <- zscale(weight_data[i, ])
       ### determine if zeros present in data
-      has_zero <- abs(min(wn[i, ], na.rm = TRUE)) < 1e-10
-      if (weight_settings$factor[wn_idx[i]] > 0) {
+      has_zero <- abs(min(x, na.rm = TRUE)) < 1e-10
+      if (weight_settings$factor[i] > 0) {
         ### if positive weight,
         ### then re-scale so that larger values mean lower costs
-        wn[i, ] <- scales::rescale(
-          wn[i, ], to = c(1, ifelse(has_zero, 0, 0.01))
-        )
+        x <- scales::rescale(x, to = c(1, ifelse(has_zero, 0, 0.01)))
       } else {
         ### if negative weight,
         ### then re-scale so that larger values mean higher costs
-        wn[i, ] <- scales::rescale(
-          wn[i, ], to = c(ifelse(has_zero, 0, 0.01), 1)
-        )
+        x <- scales::rescale(x, to = c(ifelse(has_zero, 0, 0.01), 1))
       }
+      ### apply factor and sum together all weight values
+      cost <- cost + abs(weight_settings$factor[i]) * x
     }
-
-    ### apply factors and status settings
-    cost <- matrix(
-      rep(abs(weight_settings$factor[wn_idx]), each = ncol(wn)),
-      byrow = TRUE,
-      nrow = nrow(wn),
-      ncol = ncol(wn)
-    )
-    ### calculate total cost by summing together all weight values
-    cost <- Matrix::colSums(cost * wn)
     ### re-scale cost values to avoid numerical issues
     cost <- scales::rescale(cost, to = c(0.01, 1000))
   } else {
@@ -399,10 +411,10 @@ min_set_result <- function(area_data,
       target = 0
     )
   )
-  theme_data_inc_fake <- rbind(
-    theme_data,
-    round(stats::runif(ncol(theme_data)), 3)
-  )
+  ## fake feature values for all planning units, so the random numbers drawn
+  ## are the same whether or not the solution is cached; they are bound to
+  ## theme_data after subsetting, to avoid copying all of theme_data
+  fake_feature_data <- round(stats::runif(ncol(theme_data)), 3)
 
   # generate solution
   if (!isTRUE(cache$exists(key))) {
@@ -413,6 +425,10 @@ min_set_result <- function(area_data,
       Matrix::colSums(include_data) > 0 |
       Matrix::colSums(exclude_data) > 0  
     )
+    initial_rij <- rbind(
+      theme_data[, initial_pu_idx, drop = FALSE],
+      fake_feature_data[initial_pu_idx]
+    )
 
     ## generate initial prioritization problem with subset of planning units
     ## this is needed to prevent CBC from crashing, #158
@@ -421,7 +437,7 @@ min_set_result <- function(area_data,
       suppressWarnings(prioritizr::problem(
         x = cost[initial_pu_idx],
         features = features_inc_fake,
-        rij_matrix = theme_data_inc_fake[, initial_pu_idx, drop = FALSE])
+        rij_matrix = initial_rij)
       ) %>%
       prioritizr::add_min_set_objective() %>%
       prioritizr::add_manual_targets(targets_inc_fake) %>%
@@ -429,7 +445,8 @@ min_set_result <- function(area_data,
       #### set solver
       {if (try_gurobi) 
         prioritizr::add_gurobi_solver(
-          ., verbose = verbose, gap = gap_1, time_limit = time_limit_1
+          ., verbose = verbose, gap = gap_1, time_limit = time_limit_1,
+          threads = threads
         ) 
        else
          prioritizr::add_cbc_solver(
@@ -454,6 +471,9 @@ min_set_result <- function(area_data,
     initial_solution[initial_pu_idx] <- c(
       prioritizr::solve.ConservationProblem(initial_problem, run_checks = FALSE)
     )
+    ### free copies made for the initial problem
+    rm(initial_problem, initial_rij)
+    invisible(gc())
     ### store solution in cache
     cache$set(key, initial_solution)
   }
@@ -473,7 +493,9 @@ min_set_result <- function(area_data,
     ### calculate cost constraint for new prioritization
     max_cost <- sum(initial_solution * cost) * (boundary_gap + 1)
     ### identify "important" planning units to lock in to speed up process
-    rwr <- prioritizr::eval_rare_richness_importance(
+    ### (same values as prioritizr::eval_rare_richness_importance(), without
+    ### its dense features x planning units matrices)
+    rwr <- eval_rare_richness_importance_sparse(
       initial_problem, initial_solution
     )
     if (any(rwr >= 1e-5)) { 
@@ -494,6 +516,8 @@ min_set_result <- function(area_data,
     con_data@x <- rwr_raw[con_data@i + 1] + rwr_raw[con_data@j + 1] # spatially cluster where there are a lot of rare things
     con_data <- prioritizr::rescale_matrix(con_data, max = 100)
     con_data <- Matrix::drop0(con_data)
+    rm(rwr, rwr_raw, initial_problem)
+    invisible(gc())
     ### generate prioritization
     main_problem <-
       suppressWarnings(
@@ -523,8 +547,9 @@ min_set_result <- function(area_data,
       {if (try_gurobi) 
         prioritizr::add_gurobi_solver(
           ., verbose = verbose, gap = gap_2, time_limit = time_limit_2,
-          start_solution = pmax(initial_solution, locked_in)
-        ) 
+          start_solution = pmax(initial_solution, locked_in),
+          threads = threads, control = gurobi_control_2
+        )
        else
          prioritizr::add_cbc_solver(
            ., verbose = verbose, gap = gap_2, time_limit = time_limit_2,
@@ -547,12 +572,31 @@ min_set_result <- function(area_data,
     ### generate solution
     main_solution <-
       c(prioritizr::solve.ConservationProblem(main_problem, run_checks = FALSE))
+    ### if the solver reached its time limit without finding a valid solution,
+    ### then it can return values that do not meet the constraints,
+    ### so fall back to the initial solution (which always meets them), #469
+    if (
+      !solution_meets_constraints(
+        main_solution,
+        rbind(theme_data, cost),
+        c(targets$target, max_cost),
+        c(targets$sense, "<=")
+      ) ||
+      any(main_solution[locked_in] < 0.5) ||
+      any(main_solution[locked_out] > 0.5)
+    ) {
+      main_solution <- initial_solution
+    }
+    ### check if spatial clustering changed the solution, since the solver
+    ### returns the initial solution if it could not improve on it, #469
+    clustered <- any((main_solution > 0.5) != (initial_solution > 0.5))
   } else {
     ### if the boundary_gap setting is very low,
     ### then we will just use the initial solution because the
     ### second prioritization is unlikely to be very different from the first
     main_solution <- initial_solution
     main_problem <- initial_problem
+    clustered <- NA
   }
 
   # calculate spatial variables
@@ -580,6 +624,7 @@ min_set_result <- function(area_data,
     weight_settings = weight_settings,
     include_settings = include_settings,
     exclude_settings = exclude_settings,
-    parameters = parameters
+    parameters = parameters,
+    clustered = clustered
   )
 }

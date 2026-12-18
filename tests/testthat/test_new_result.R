@@ -101,6 +101,7 @@ test_that("initialization", {
   expect_identical(r$include_settings, ss$get_include_settings())
   expect_identical(r$exclude_settings, ss$get_exclude_settings())
   expect_equal(r$parameters, list(p1, p2))
+  expect_identical(r$clustered, NA)
 })
 
 test_that("NA_real_ perimeter", {

@@ -17,7 +17,8 @@ new_result(
   include_settings,
   exclude_settings,
   parameters,
-  id = uuid::UUIDgenerate()
+  id = uuid::UUIDgenerate(),
+  clustered = NA
 )
 }
 \arguments{
@@ -51,6 +52,12 @@ exclude that is covered by the result.}
 \item{parameters}{\code{list} of \link{Parameter} objects.}
 
 \item{id}{\code{character} identifier value.}
+
+\item{clustered}{\code{logical} value indicating if spatial clustering changed
+the solution. \code{FALSE} means that the solver could not improve on the
+initial solution (generated without spatial clustering), so the initial
+solution was used. Defaults to \code{NA}, meaning that spatial clustering was
+not performed.}
 }
 \value{
 A \link{Result} object.

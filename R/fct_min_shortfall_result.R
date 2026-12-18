@@ -21,6 +21,11 @@ NULL
 #'   cannot all be met (ranging between 0 and 1), or as much as is feasible.
 #'   Defaults to 0.99.
 #'
+#' @param threads `integer` number of threads for the Gurobi solver.
+#'  Ignored by the CBC solver. Defaults to 1.
+#'
+#' @inheritParams min_set_result
+#'
 #' @inherit min_set_result return
 #'
 #' @details
@@ -159,7 +164,9 @@ min_shortfall_result <- function(area_budget_proportion,
                                  id = uuid::UUIDgenerate(),
                                  try_gurobi = FALSE,
                                  weight_importance = 0.25,
-                                 min_budget_proportion = 0.99) {
+                                 min_budget_proportion = 0.99,
+                                 threads = 1,
+                                 gurobi_control_2 = list()) {
 
   # validate arguments
   assertthat::assert_that(
@@ -236,7 +243,12 @@ min_shortfall_result <- function(area_budget_proportion,
     assertthat::is.number(min_budget_proportion),
     assertthat::noNA(min_budget_proportion),
     isTRUE(min_budget_proportion >= 0),
-    isTRUE(min_budget_proportion <= 1)
+    isTRUE(min_budget_proportion <= 1),
+    ## threads
+    assertthat::is.count(threads),
+    assertthat::noNA(threads),
+    ## gurobi_control_2
+    is.list(gurobi_control_2)
   )
   if (nrow(weight_settings) > 0) {
     assertthat::assert_that(
@@ -309,9 +321,15 @@ min_shortfall_result <- function(area_budget_proportion,
   ]
   wn_data <- weight_data[wn_idx, , drop = FALSE]
   ## scale values to avoid numerical issues
-  for (i in seq_len(nrow(wn_data))) {
-    wn_data[i, ] <- wn_data[i, ] * (100 / max(abs(wn_data[i, ])))
-  }
+  ## (scale rows via a diagonal matrix, avoids assigning dense rows into the
+  ## sparse matrix, which is slow at national scale)
+  wn_scale <- vapply(
+    seq_len(nrow(wn_data)),
+    function(i) 100 / max(abs(wn_data[i, ])),
+    numeric(1)
+  )
+  wn_data <- Matrix::Diagonal(x = wn_scale) %*% wn_data
+  rownames(wn_data) <- rownames(weight_data)[wn_idx]
   ## negative weights are multiplied by -1 so high values are avoided
   wn_sign <- sign(weight_settings$factor[wn_idx])
   ## share the total weight importance in proportion to the factors
@@ -396,7 +414,8 @@ min_shortfall_result <- function(area_budget_proportion,
     ## if no weights are enabled, then just solve the primary problem
     if (length(wn_idx) == 0) {
       initial_problem <- add_wtw_solver(
-        initial_problem, try_gurobi = try_gurobi, verbose = verbose,
+        initial_problem, try_gurobi = try_gurobi, threads = threads,
+        verbose = verbose,
         gap = gap_1, time_limit = time_limit_1
       )
       initial_raw_solution <-
@@ -413,7 +432,8 @@ min_shortfall_result <- function(area_budget_proportion,
       if (!isTRUE(cache$exists(primary_key))) {
         primary_solution <- prioritizr::solve.ConservationProblem(
           add_wtw_solver(
-            initial_problem, try_gurobi = try_gurobi, verbose = verbose,
+            initial_problem, try_gurobi = try_gurobi, threads = threads,
+            verbose = verbose,
             gap = gap_1, time_limit = time_limit_1
           ),
           run_checks = FALSE
@@ -426,11 +446,19 @@ min_shortfall_result <- function(area_budget_proportion,
       ### otherwise require the minimum budget
       if (goals_met) {
         for (i in seq_len(nrow(targets))) {
+          i_data <- as.numeric(rij_data[i, initial_pu_idx])
+          ### cap the threshold just below the amount that can be held,
+          ### since floating point error (in the totals and in how the values
+          ### are summed) can make a 100% goal slightly larger than the sum of
+          ### the values, which prioritizr rejects as unattainable, #521
           initial_problem <- prioritizr::add_linear_constraints(
             initial_problem,
-            threshold = floor(targets$target[[i]] * 1e+3) / 1e+3,
+            threshold = min(
+              floor(targets$target[[i]] * 1e+3) / 1e+3,
+              sum(i_data) * (1 - 1e-10)
+            ),
             sense = ">=",
-            data = as.numeric(rij_data[i, initial_pu_idx])
+            data = i_data
           )
         }
       } else if (initial_min_budget > 1e-5) {
@@ -500,7 +528,8 @@ min_shortfall_result <- function(area_budget_proportion,
           verbose = verbose
         ) %>%
         add_wtw_solver(
-          try_gurobi = try_gurobi, verbose = verbose,
+          try_gurobi = try_gurobi, threads = threads,
+          verbose = verbose,
           gap = gap_1, time_limit = time_limit_1
         )
       ### solve problem
@@ -535,14 +564,13 @@ min_shortfall_result <- function(area_budget_proportion,
   if (boundary_gap >= 1e-5) {
     ### calculate targets based on feature representation in initial solution
     main_targets <- targets
-    main_targets$target <- Matrix::rowSums(
-      matrix(
-        initial_solution,
-        byrow = TRUE,
-        ncol = ncol(rij_data), nrow = nrow(rij_data)
-      ) *
-      rij_data
-    )
+    ### (each non-zero value times its planning unit's solution value, as
+    ### multiplying by a dense matrix of the solution did, but without that
+    ### features x planning units matrix)
+    held <- methods::as(rij_data, "dgCMatrix")
+    held@x <- held@x * rep.int(initial_solution, diff(held@p))
+    main_targets$target <- Matrix::rowSums(held)
+    rm(held)
     ### prepare adjacency matrix for connectivity penalties
     ### note we use connectivity penalties because we want the solution
     ### to be as near as possible to the budget, even if the result has
@@ -580,7 +608,9 @@ min_shortfall_result <- function(area_budget_proportion,
       ) %>%
       prioritizr::add_binary_decisions() %>%
       add_wtw_solver(
-        try_gurobi = try_gurobi, verbose = verbose,
+        try_gurobi = try_gurobi, threads = threads,
+        control = gurobi_control_2,
+        verbose = verbose,
         gap = gap_2, time_limit = time_limit_2,
         start_solution = initial_solution
       )
@@ -598,34 +628,60 @@ min_shortfall_result <- function(area_budget_proportion,
         prioritizr::add_locked_out_constraints(locked_out)
     }    
     ### add constraints so spatial clustering does not compromise the weights
+    ### (recording them so the solution can be checked against them)
+    wn_con_idx <- integer(0)
+    wn_con_threshold <- numeric(0)
+    wn_con_sense <- character(0)
     for (i in seq_along(wn_idx)) {
       wn_initial <- sum(initial_solution * wn_data[i, ])
       if (wn_sign[i] > 0) {
-        main_problem <- prioritizr::add_linear_constraints(
-          main_problem,
-          threshold = floor(wn_initial * 1e+3) / 1e+3,
-          sense = ">=",
-          data = wn_data[i, ]
-        )
+        wn_threshold <- floor(wn_initial * 1e+3) / 1e+3
+        wn_sense <- ">="
       } else if (initial_budget > 1e-5) {
-        main_problem <- prioritizr::add_linear_constraints(
-          main_problem,
-          threshold =
-            ceiling(wn_initial * (total_budget / initial_budget) * 1e+3) / 1e+3,
-          sense = "<=",
-          data = wn_data[i, ]
-        )
+        wn_threshold <-
+          ceiling(wn_initial * (total_budget / initial_budget) * 1e+3) / 1e+3
+        wn_sense <- "<="
+      } else {
+        next
       }
+      main_problem <- prioritizr::add_linear_constraints(
+        main_problem,
+        threshold = wn_threshold,
+        sense = wn_sense,
+        data = wn_data[i, ]
+      )
+      wn_con_idx <- c(wn_con_idx, i)
+      wn_con_threshold <- c(wn_con_threshold, wn_threshold)
+      wn_con_sense <- c(wn_con_sense, wn_sense)
     }
     ### generate solution
     main_solution <-
       c(prioritizr::solve.ConservationProblem(main_problem, run_checks = FALSE))
+    ### if the solver reached its time limit without finding a valid solution,
+    ### then it can return values that do not meet the constraints,
+    ### so fall back to the initial solution (which always meets them), #469
+    if (
+      !solution_meets_constraints(
+        main_solution,
+        rbind(rij_data, cost, wn_data[wn_con_idx, , drop = FALSE]),
+        c(main_targets$target, total_budget, wn_con_threshold),
+        c(main_targets$sense, "<=", wn_con_sense)
+      ) ||
+      any(main_solution[locked_in] < 0.5) ||
+      any(main_solution[locked_out] > 0.5)
+    ) {
+      main_solution <- initial_solution
+    }
+    ### check if spatial clustering changed the solution, since the solver
+    ### returns the initial solution if it could not improve on it, #469
+    clustered <- any((main_solution > 0.5) != (initial_solution > 0.5))
   } else {
     ### if the boundary_gap setting is very low,
     ### then we will just use the initial solution because the
     ### second prioritization is unlikely to be very different from the first
     main_solution <- initial_solution
     main_problem <- initial_problem
+    clustered <- NA
   }
 
   # calculate spatial variables
@@ -649,6 +705,7 @@ min_shortfall_result <- function(area_budget_proportion,
     weight_settings = weight_settings,
     include_settings = include_settings,
     exclude_settings = exclude_settings,
-    parameters = parameters
+    parameters = parameters,
+    clustered = clustered
   )
 }

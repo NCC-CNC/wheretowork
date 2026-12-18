@@ -625,10 +625,14 @@ SolutionSettings <- R6::R6Class(
       curr_status <- include_data
       if (nrow(include_data) > 0) {
         ## if includes are present, then use their data
-        for (i in seq_len(nrow(curr_status))) {
-          curr_status[i, ] <- curr_status[i, ] * self$includes[[i]]$status
-        }
-        curr_status <- as.numeric(Matrix::colSums(curr_status > 0.5) > 0.5)
+        ## use only includes that are switched on (avoids assigning dense
+        ## rows into the sparse matrix, which is slow at national scale)
+        inc_idx <- which(
+          vapply(self$includes, function(x) x$status, logical(1))
+        )
+        curr_status <- as.numeric(
+          Matrix::colSums(curr_status[inc_idx, , drop = FALSE] > 0.5) > 0.5
+        )
       } else {
         ## if no includes are present, then set place holder of zeros
         curr_status <- rep(0, ncol(theme_data))

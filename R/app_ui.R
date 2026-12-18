@@ -99,12 +99,16 @@ app_ui <- function(request) {
 #' To achieve this, you need to specify the Google Analytics Identifier using
 #' the `GOOGLE_ANALYTICS_ID` environmental variable.
 #'
-#' @importFrom golem add_resource_path activate_js favicon bundle_resources
 #' @noRd
 golem_add_external_resources <- function() {
   # add resources
   golem::add_resource_path(
     "www", app_sys("app/www")
+  )
+  ## shinyBS only registers its JS/CSS resource path when attached, and it is
+  ## no longer attached via Depends, so register it here
+  golem::add_resource_path(
+    "sbs", system.file("www", package = "shinyBS")
   )
 
   # define HTML tags in header

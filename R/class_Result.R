@@ -50,6 +50,9 @@ Result <- R6::R6Class(
     #' @field parameters `list` of [Parameter] objects.
     parameters = NULL,
 
+    #' @field clustered `logical` value.
+    clustered = NULL,
+
     #' @description
     #' Create a new Result object.
     #' @param id `character` value.
@@ -65,13 +68,15 @@ Result <- R6::R6Class(
     #' @param include_settings `tbl_df` data frame.
     #' @param exclude_settings `tbl_df` data frame.
     #' @param parameters `list` of [Parameter] objects.
+    #' @param clustered `logical` value.
     #' @return A new Result object.
     ## constructor
     initialize = function(id, values,
                           area, perimeter,
                           theme_coverage, weight_coverage, include_coverage,
                           exclude_coverage, theme_settings, weight_settings, 
-                          include_settings, exclude_settings, parameters) {
+                          include_settings, exclude_settings, parameters,
+                          clustered = NA) {
       ### assert that arguments are valid
       assertthat::assert_that(
         ### id
@@ -112,7 +117,9 @@ Result <- R6::R6Class(
         nrow(exclude_settings) == length(exclude_coverage),        
         #### parameters
         is.list(parameters),
-        all_list_elements_inherit(parameters, "Parameter")
+        all_list_elements_inherit(parameters, "Parameter"),
+        #### clustered
+        assertthat::is.flag(clustered)
       )
       ### perimeter, not NA_real_
       if (!is.na(perimeter)) {
@@ -149,6 +156,7 @@ Result <- R6::R6Class(
       self$include_settings <- include_settings
       self$exclude_settings <- exclude_settings
       self$parameters <- parameters
+      self$clustered <- clustered
     },
 
     #' @description
@@ -208,6 +216,12 @@ Result <- R6::R6Class(
 ##' @param parameters  `list` of [Parameter] objects.
 #"
 #' @param id `character` identifier value.
+#'
+#' @param clustered `logical` value indicating if spatial clustering changed
+#'  the solution. `FALSE` means that the solver could not improve on the
+#'  initial solution (generated without spatial clustering), so the initial
+#'  solution was used. Defaults to `NA`, meaning that spatial clustering was
+#'  not performed.
 #'
 #' @return A [Result] object.
 #' 
@@ -315,7 +329,8 @@ new_result <- function(values, area, perimeter,
                        exclude_coverage, theme_settings, weight_settings, 
                        include_settings, exclude_settings,
                        parameters,
-                       id = uuid::UUIDgenerate()) {
+                       id = uuid::UUIDgenerate(),
+                       clustered = NA) {
   Result$new(
     id = id,
     values = values,
@@ -329,6 +344,7 @@ new_result <- function(values, area, perimeter,
     weight_settings = weight_settings,
     include_settings = include_settings,
     exclude_settings = exclude_settings,
-    parameters = parameters
+    parameters = parameters,
+    clustered = clustered
   )
 }

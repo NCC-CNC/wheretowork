@@ -907,4 +907,7 @@ test_that("spatial clustering is not reused from the cache", {
   expect_equal(n1, 1)
   expect_equal(n2, 2)
   expect_equal(r2$values, r3$values)
+  ## clustered is only set when spatial clustering is performed
+  expect_identical(r1$clustered, NA)
+  expect_true(r2$clustered %in% c(TRUE, FALSE))
 })

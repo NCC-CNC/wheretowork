@@ -42,6 +42,8 @@ Definition for the Result class.
 \item{\code{exclude_settings}}{\code{data.frame} object.}
 
 \item{\code{parameters}}{\code{list} of \link{Parameter} objects.}
+
+\item{\code{clustered}}{\code{logical} value.}
 }
 \if{html}{\out{</div>}}
 }
@@ -73,7 +75,8 @@ Create a new Result object.
   weight_settings,
   include_settings,
   exclude_settings,
-  parameters
+  parameters,
+  clustered = NA
 )}\if{html}{\out{</div>}}
 }
 
@@ -105,6 +108,8 @@ Create a new Result object.
 \item{\code{exclude_settings}}{\code{tbl_df} data frame.}
 
 \item{\code{parameters}}{\code{list} of \link{Parameter} objects.}
+
+\item{\code{clustered}}{\code{logical} value.}
 }
 \if{html}{\out{</div>}}
 }
