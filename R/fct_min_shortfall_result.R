@@ -446,11 +446,19 @@ min_shortfall_result <- function(area_budget_proportion,
       ### otherwise require the minimum budget
       if (goals_met) {
         for (i in seq_len(nrow(targets))) {
+          i_data <- as.numeric(rij_data[i, initial_pu_idx])
+          ### cap the threshold just below the amount that can be held,
+          ### since floating point error (in the totals and in how the values
+          ### are summed) can make a 100% goal slightly larger than the sum of
+          ### the values, which prioritizr rejects as unattainable, #521
           initial_problem <- prioritizr::add_linear_constraints(
             initial_problem,
-            threshold = floor(targets$target[[i]] * 1e+3) / 1e+3,
+            threshold = min(
+              floor(targets$target[[i]] * 1e+3) / 1e+3,
+              sum(i_data) * (1 - 1e-10)
+            ),
             sense = ">=",
-            data = as.numeric(rij_data[i, initial_pu_idx])
+            data = i_data
           )
         }
       } else if (initial_min_budget > 1e-5) {
