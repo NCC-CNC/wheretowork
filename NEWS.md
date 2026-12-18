@@ -16,6 +16,9 @@ solutions for very large (e.g., national-scale) datasets.
 `min_shortfall_result()`, for setting the number of Gurobi threads and extra
 Gurobi parameters for spatial clustering in scripted workflows. The application
 still uses the defaults.
+- Fixed an error ("The linear constraint cannot be meet `threshold`") when
+generating area budget solutions with Weights enabled and a Theme with a 100%
+Goal, if the area budget was large enough to meet all of the Goals (#521).
 
 ### Documentation
 - Explained why spatial clustering sometimes cannot improve a solution, and what
